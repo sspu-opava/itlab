@@ -1,0 +1,2596 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python: Řetězce, seznamy a slovníky – interaktivní průvodce</title>
+  <style>
+    :root {
+      --bg-app: #08101a;
+      --bg-surface: #0f1b2b;
+      --bg-panel: #15253a;
+      --bg-code: #0a1421;
+      --bg-code-header: #102033;
+      --border: #203752;
+      --border-strong: #32547a;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-py: #38bdf8;
+      --accent-gold: #fbbf24;
+      --accent-emerald: #34d399;
+      --diff-bg: rgba(56, 189, 248, 0.14);
+      --diff-bg-hover: rgba(56, 189, 248, 0.25);
+      --diff-border: #38bdf8;
+      --diff-badge: #7dd3fc;
+      --radius: 12px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Horní ovládací lišta */
+    .topbar {
+      background: linear-gradient(180deg, #132338 0%, #0d1928 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px 0;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1640px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: grid;
+      place-items: center;
+      color: var(--accent-py);
+      font-weight: 800;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .phase-counter {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 8px;
+      padding: 7px 11px;
+    }
+
+    .phase-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .phase-select {
+      appearance: none;
+      background: var(--bg-panel);
+      color: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 36px 8px 13px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      min-width: 310px;
+      max-width: 450px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .phase-select:hover,
+    .phase-select:focus {
+      outline: none;
+      border-color: var(--accent-py);
+      background: #1b304b;
+    }
+
+    .phase-select-arrow {
+      position: absolute;
+      right: 12px;
+      pointer-events: none;
+      color: var(--accent-py);
+      font-size: 0.78rem;
+    }
+
+    .btn {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      font-family: var(--font-sans);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #1c334e;
+      border-color: var(--accent-py);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #0369a1;
+    }
+
+    /* Ukazatel postupu kurzem */
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(32, 55, 82, 0.7);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 11.11%;
+      background: linear-gradient(90deg, #38bdf8 0%, #34d399 60%, #fbbf24 100%);
+      transition: width 0.25s ease;
+    }
+
+    /* Dvousloupcový responzivní layout */
+    .main-grid {
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+      display: grid;
+      grid-template-columns: minmax(400px, 540px) minmax(0, 1fr);
+      gap: 22px;
+      flex: 1;
+      align-items: start;
+    }
+
+    @media (max-width: 1160px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Levý panel – didaktický výklad + SVG schéma + interaktivní widget */
+    .info-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 86px;
+      max-height: calc(100vh - 106px);
+      overflow-y: auto;
+    }
+
+    @media (max-width: 1160px) {
+      .info-card {
+        position: static;
+        max-height: none;
+      }
+    }
+
+    .phase-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-py);
+    }
+
+    .info-card h2 {
+      font-size: 1.32rem;
+      line-height: 1.28;
+      color: #ffffff;
+      margin-top: 4px;
+    }
+
+    .phase-summary {
+      font-size: 0.94rem;
+      color: #cbd5e1;
+      line-height: 1.64;
+    }
+
+    .phase-summary code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .concepts-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .concept-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 9px;
+    }
+
+    /* Schéma / SVG diagram */
+    .diagram-box {
+      background: #08101a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .diagram-caption {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Interaktivní Slice Playground (Fáze 1) */
+    .slice-playground {
+      background: linear-gradient(180deg, #0c1828 0%, #091320 100%);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slice-pg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .slice-pg-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-gold);
+    }
+
+    .slice-mode-btns {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .slice-mode-btn {
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .slice-mode-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent-py);
+      color: #ffffff;
+    }
+
+    .slice-cells {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
+      gap: 5px;
+    }
+
+    .slice-cell {
+      background: #102033;
+      border: 1px solid #264160;
+      border-radius: 8px;
+      padding: 5px 2px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .slice-cell.selected {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #34d399;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .slice-idx-pos {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: #7dd3fc;
+    }
+
+    .slice-val {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffffff;
+      padding: 2px 0;
+    }
+
+    .slice-cell.selected .slice-val {
+      color: #6ee7b7;
+    }
+
+    .slice-idx-neg {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: #fbbf24;
+    }
+
+    .slice-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .slice-control {
+      background: #112136;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slice-control label {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .slice-control label span {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .slice-control input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-py);
+      cursor: pointer;
+    }
+
+    .slice-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .preset-chip:hover {
+      background: rgba(251, 191, 36, 0.24);
+      color: #ffffff;
+    }
+
+    .slice-output-box {
+      background: #070e17;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slice-expr {
+      color: #7dd3fc;
+    }
+
+    .slice-res {
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+
+    /* Seznam změn v levém panelu */
+    .changes-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .changes-list li {
+      background: rgba(10, 20, 33, 0.8);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--diff-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.89rem;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .changes-list li:hover {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: var(--diff-border);
+    }
+
+    .changes-list li strong {
+      color: #ffffff;
+    }
+
+    .changes-list code {
+      font-family: var(--font-mono);
+      font-size: 0.83em;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .change-click-hint {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 0.76rem;
+      color: var(--diff-badge);
+      font-family: var(--font-mono);
+    }
+
+    /* Odkazy na dokumentaci */
+    .refs-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ref-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #bae6fd;
+      background: rgba(2, 132, 199, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 6px 10px;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ref-link:hover {
+      background: rgba(2, 132, 199, 0.32);
+      border-color: var(--accent-py);
+      color: #ffffff;
+    }
+
+    .didactic-tip {
+      background: rgba(245, 158, 11, 0.11);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: #fde68a;
+    }
+
+    .didactic-tip strong {
+      color: #fbbf24;
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Pravý panel – editor kódu */
+    .code-card {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+    }
+
+    .code-toolbar {
+      background: var(--bg-code-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .file-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot-r { background: #ef4444; }
+    .dot-y { background: #eab308; }
+    .dot-g { background: #22c55e; }
+
+    .filename {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .diff-stats {
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--diff-badge);
+      background: rgba(56, 189, 248, 0.13);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-diff {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 8px;
+    }
+
+    .toggle-diff input {
+      accent-color: var(--diff-border);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .btn-copy {
+      background: rgba(52, 211, 153, 0.15);
+      border-color: rgba(52, 211, 153, 0.42);
+      color: #d1fae5;
+      padding: 6px 12px;
+      font-size: 0.83rem;
+    }
+
+    .btn-copy.copied {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: #10b981;
+      color: #a7f3d0;
+    }
+
+    /* Tabulka řádků kódu */
+    .code-scroll {
+      overflow-x: auto;
+      padding: 12px 0;
+    }
+
+    .code-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.62;
+    }
+
+    .code-line {
+      transition: background-color 0.12s ease;
+    }
+
+    .code-line:hover {
+      background-color: rgba(148, 163, 184, 0.06);
+    }
+
+    /* Zvýrazněné klikatelné řádky změn */
+    .code-card.show-diff .code-line.is-changed {
+      background-color: var(--diff-bg);
+      cursor: pointer;
+    }
+
+    .code-card.show-diff .code-line.is-changed:hover {
+      background-color: var(--diff-bg-hover);
+    }
+
+    .code-card.show-diff .code-line.is-changed .line-num {
+      box-shadow: inset 3px 0 0 var(--diff-border);
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+
+    .line-num {
+      width: 50px;
+      min-width: 50px;
+      text-align: right;
+      padding: 0 10px 0 12px;
+      color: var(--text-dim);
+      user-select: none;
+      vertical-align: top;
+    }
+
+    .line-marker {
+      width: 24px;
+      min-width: 24px;
+      text-align: center;
+      color: transparent;
+      font-weight: 700;
+      user-select: none;
+      vertical-align: top;
+    }
+
+    .code-card.show-diff .code-line.is-changed .line-marker {
+      color: var(--diff-badge);
+    }
+
+    .line-code {
+      padding: 0 20px 0 4px;
+      white-space: pre;
+      color: #e2e8f0;
+      vertical-align: top;
+    }
+
+    .explain-pill {
+      display: inline-block;
+      margin-left: 14px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      color: #e0f2fe;
+      background: rgba(2, 132, 199, 0.36);
+      border: 1px solid rgba(56, 189, 248, 0.58);
+      vertical-align: middle;
+      opacity: 0.88;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .code-line.is-changed:hover .explain-pill {
+      opacity: 1;
+      background: rgba(2, 132, 199, 0.6);
+    }
+
+    .code-card:not(.show-diff) .explain-pill {
+      display: none;
+    }
+
+    /* Zvýraznění syntaxe Pythonu */
+    .tok-comment { color: #64748b; font-style: italic; }
+    .tok-keyword { color: #c084fc; font-weight: 600; }
+    .tok-type { color: #5eead4; }
+    .tok-string { color: #fbbf24; }
+    .tok-number { color: #fb923c; }
+    .tok-builtin { color: #38bdf8; }
+
+    /* Modální okno s vysvětlením změny */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 9, 17, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #102033;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      max-width: 710px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: modalPop 0.16s ease-out;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      background: #14273e;
+    }
+
+    .modal-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--diff-badge);
+      margin-bottom: 4px;
+    }
+
+    .modal-title {
+      font-size: 1.18rem;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .modal-close {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid var(--border-strong);
+      color: #e2e8f0;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #f87171;
+      color: #ffffff;
+    }
+
+    .modal-body {
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-snippet {
+      background: #08101a;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--diff-border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .modal-explanation {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      line-height: 1.65;
+    }
+
+    .modal-explanation code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .modal-warning {
+      background: rgba(245, 158, 11, 0.11);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      color: #fde68a;
+    }
+
+    .modal-warning strong {
+      color: #fbbf24;
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #0c1929;
+    }
+
+    /* Patička */
+    .footer-hint {
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--text-dim);
+      font-size: 0.82rem;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 2px 6px;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">PY3</div>
+        <div>
+          <h1>Python: Řetězce, seznamy a slovníky</h1>
+          <p>Interaktivní výukový průvodce: od základů str, slice a list až po dict a comprehensions</p>
+        </div>
+      </div>
+
+      <div class="nav-controls">
+        <span id="phaseCounter" class="phase-counter">Fáze 0 / 8</span>
+
+        <button id="btnPrev" class="btn" type="button" title="Předchozí fáze (šipka vlevo)">
+          ← Předchozí
+        </button>
+
+        <div class="phase-select-wrap">
+          <select id="phaseSelect" class="phase-select" aria-label="Výběr vývojové fáze"></select>
+          <span class="phase-select-arrow" aria-hidden="true">▼</span>
+        </div>
+
+        <button id="btnNext" class="btn btn-primary" type="button" title="Další fáze (šipka vpravo)">
+          Další →
+        </button>
+      </div>
+    </div>
+
+    <div class="progress-track" aria-hidden="true">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <!-- Levý panel: didaktický výklad, SVG schéma, interaktivní widget a reference -->
+    <aside class="info-card" aria-live="polite">
+      <div>
+        <div id="phaseKicker" class="phase-kicker">FÁZE 0</div>
+        <h2 id="phaseTitle">Název fáze</h2>
+      </div>
+
+      <p id="phaseSummary" class="phase-summary"></p>
+
+      <div>
+        <div class="section-title">Názorné schéma fáze</div>
+        <div class="diagram-box">
+          <div id="phaseDiagram"></div>
+          <div id="phaseDiagramCaption" class="diagram-caption"></div>
+        </div>
+      </div>
+
+      <!-- Interaktivní Slice Playground (zobrazuje se ve Fázi 1) -->
+      <div id="slicePlaygroundContainer" style="display: none;"></div>
+
+      <div>
+        <div class="section-title">Klíčové koncepty Pythonu</div>
+        <div id="phaseConcepts" class="concepts-wrap"></div>
+      </div>
+
+      <div>
+        <div class="section-title">Co a proč se mění (klikni pro detail)</div>
+        <ul id="phaseChanges" class="changes-list"></ul>
+      </div>
+
+      <div>
+        <div class="section-title">Oficiální dokumentace Python 3</div>
+        <div id="phaseRefs" class="refs-list"></div>
+      </div>
+
+      <div class="didactic-tip">
+        <strong>Didaktický tip &amp; častá chyba</strong>
+        <span id="phaseTip"></span>
+      </div>
+    </aside>
+
+    <!-- Pravý panel: úplný spustitelný kód pro zvolenou fázi -->
+    <section id="codeCard" class="code-card show-diff" aria-label="Úplný zdrojový kód Pythonu">
+      <div class="code-toolbar">
+        <div class="file-meta">
+          <div class="dots" aria-hidden="true">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+          </div>
+          <span id="fileName" class="filename">zpracovani_dat.py</span>
+          <span id="diffStats" class="diff-stats">Základní fáze</span>
+        </div>
+
+        <div class="toolbar-actions">
+          <label class="toggle-diff">
+            <input id="toggleDiff" type="checkbox" checked />
+            <span>Zvýraznit změny pozadím</span>
+          </label>
+          <button id="btnCopy" class="btn btn-copy" type="button">
+            Kopírovat kód
+          </button>
+        </div>
+      </div>
+
+      <div class="code-scroll">
+        <table class="code-table" aria-label="Zdrojový kód Python">
+          <tbody id="codeBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-hint">
+    <div>
+      Navigace: vyberte fázi z rozbalovacího seznamu nebo použijte klávesy <kbd>←</kbd> a <kbd>→</kbd> na klávesnici.
+    </div>
+    <div>
+      Klikněte na libovolný <strong style="color:#7dd3fc;">modře podbarvený řádek</strong> v kódu pro zobrazení vysvětlení změny.
+    </div>
+  </footer>
+
+  <!-- Modální okno s vysvětlením konkrétní změny -->
+  <div id="explainModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div id="modalKicker" class="modal-kicker">VYSVĚTLENÍ ZMĚNY</div>
+          <h3 id="modalTitle" class="modal-title">Název změny</h3>
+        </div>
+        <button id="modalClose" class="modal-close" type="button" aria-label="Zavřít okno">✕</button>
+      </div>
+      <div class="modal-body">
+        <pre id="modalSnippet" class="modal-snippet"></pre>
+        <p id="modalExplanation" class="modal-explanation"></p>
+        <div id="modalWarning" class="modal-warning"></div>
+      </div>
+      <div class="modal-footer">
+        <a id="modalRefLink" class="ref-link" href="https://docs.python.org/3/" target="_blank" rel="noopener noreferrer">
+          Dokumentace Python 3 ↗
+        </a>
+        <button id="modalOkBtn" class="btn btn-primary" type="button">Rozumím</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Všech 9 postupných fází (Fáze 0 až Fáze 8) výuky řetězců, seznamů, slice, vestavěných funkcí, slovníků a comprehensions.
+    // Každá anotace má jedinečné blockId a přesný rozsah řádků (startLine..endLine, 1-based).
+    const PHASES = [
+      {
+        num: 0,
+        fileName: "zpracovani_dat.py",
+        shortTitle: "Řetězce (str) a základní čištění textu",
+        kicker: "FÁZE 0 · ŘETĚZCE (STR) A NEMĚNNOST (IMMUTABILITY)",
+        title: "Řetězce (str), neměnnost a základní čištění textu",
+        summary:
+          "Řetězec (str) je v Pythonu neměnná (immutable) posloupnost znaků Unicode. Každá úprava – oříznutí mezer (.strip()), sjednocení velikosti písmen (.lower(), .upper(), .title()) či náhrada podřetězce (.replace()) – vrací nový řetězec. Rozdělení na části zajišťuje .split() a opětovné spojení oddělovačem metoda .join().",
+        concepts: [
+          "neměnnost (immutable str)",
+          ".strip() / .lower() / .upper() / .title()",
+          ".replace(stary, novy)",
+          ".split(oddelovac) -> list[str]",
+          "oddelovac.join(seznam)",
+          "f-stringy (f'...')"
+        ],
+        diagramCaption: "Pipeline čištění řetězce: původní řetězec se nikdy nemění na místě, vzniká nový objekt str.",
+        diagramSvg: `<svg viewBox="0 0 440 205" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="205" rx="8" fill="#08101a"/>
+          <rect x="18" y="18" width="404" height="44" rx="8" fill="#132438" stroke="#fbbf24" stroke-width="1.8"/>
+          <text x="30" y="36" fill="#fbbf24" font-family="monospace" font-size="10" font-weight="bold">Surový vstup (immutable str):</text>
+          <text x="30" y="53" fill="#fde68a" font-family="monospace" font-size="11">"   jan.novak@skola.cz ; 88 bodu ;  IT-2A  "</text>
+
+          <line x1="220" y1="62" x2="220" y2="82" stroke="#38bdf8" stroke-width="2"/>
+          <polygon points="216,81 220,88 224,81" fill="#38bdf8"/>
+
+          <rect x="18" y="88" width="194" height="44" rx="8" fill="#132438" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="115" y="106" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="10.5" font-weight="bold">.strip().replace("bodu","bodů")</text>
+          <text x="115" y="122" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="9.5">odstraní okrajové mezery</text>
+
+          <line x1="212" y1="110" x2="232" y2="110" stroke="#34d399" stroke-width="2"/>
+          <polygon points="231,106 238,110 231,114" fill="#34d399"/>
+
+          <rect x="238" y="88" width="184" height="44" rx="8" fill="#132438" stroke="#34d399" stroke-width="1.8"/>
+          <text x="330" y="106" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="10.5" font-weight="bold">.split(";") -> list[str]</text>
+          <text x="330" y="122" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="9.5">["jan.novak...", "88 bodů", "IT-2A"]</text>
+
+          <line x1="330" y1="132" x2="330" y2="150" stroke="#c084fc" stroke-width="2"/>
+          <polygon points="326,149 330,156 334,149" fill="#c084fc"/>
+
+          <rect x="18" y="156" width="404" height="36" rx="8" fill="#102033" stroke="#c084fc" stroke-width="1.8"/>
+          <text x="220" y="178" text-anchor="middle" fill="#e9d5ff" font-family="monospace" font-size="10.5">" | ".join(...) -> "jan.novak@skola.cz | 88 bodů | IT-2A"</text>
+        </svg>`,
+        refs: [
+          { label: "Text Sequence Type — str", url: "https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str" },
+          { label: "String Methods (.strip, .split, .join)", url: "https://docs.python.org/3/library/stdtypes.html#string-methods" },
+          { label: "Formatted String Literals (f-strings)", url: "https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals" }
+        ],
+        tip:
+          "Častá začátečnická chyba: napsat radek.strip() bez přiřazení (radek = radek.strip()). Protože jsou řetězce v Pythonu neměnné (immutable), metoda vrátí nový řetězec a původní proměnná zůstane nezměněná.",
+        annotations: [
+          {
+            blockId: "f0-clean-text",
+            startLine: 1,
+            endLine: 14,
+            title: "Řetězení metod .strip(), .replace(), .lower() a .title()",
+            snippet: `surovy_zaznam = "   jan.novak@skola.cz ; 88 bodu ;  it-2a  "\nocisteny = surovy_zaznam.strip().replace("bodu", "bodů")\n...\njmeno_prijmeni = uzivatel.replace(".", " ").title()`,
+            explanation:
+              "Protože každá řetězcová metoda vrací nový objekt typu <code>str</code>, můžeme je pohodlně řetězit za sebou (<em>method chaining</em>). Metoda <code>.strip()</code> odstraní bílé znaky ze začátku a konce, <code>.replace()</code> nahradí podřetězec a <code>.title()</code> převede první písmeno každého slova na velké.",
+            warning:
+              "Pokus o přímou změnu znaku zápisem <code>surovy_zaznam[0] = 'X'</code> vyvolá v Pythonu výjimku <code>TypeError: 'str' object does not support item assignment</code>.",
+            refLabel: "String Methods",
+            refUrl: "https://docs.python.org/3/library/stdtypes.html#string-methods"
+          },
+          {
+            blockId: "f0-split-join",
+            startLine: 16,
+            endLine: 25,
+            title: "Rozdělení řetězce přes .split() a spojení pomocí .join()",
+            snippet: `casti = [polozka.strip() for polozka in ocisteny.split(";")]\nemail, skore_text, trida = casti\n...\nprehled = " | ".join([jmeno_prijmeni, trida.upper(), skore_text])`,
+            explanation:
+              "Metoda <code>.split(\";\")</code> rozřeže text podle středníku na seznam řetězců (<code>list[str]</code>). Opačnou operací je <code>\" | \".join(...)</code>, která vezme libovolnou kolekci řetězců a vloží mezi ně zadaný oddělovač.",
+            warning:
+              "Metoda <code>.join()</code> se volá na <strong>oddělovači</strong> (<code>\", \".join(seznam)</code>), nikoli na seznamu – a všechny prvky v seznamu musí být typu <code>str</code>.",
+            refLabel: "str.join()",
+            refUrl: "https://docs.python.org/3/library/stdtypes.html#str.join"
+          }
+        ],
+        code: `# Fáze 0: Práce s řetězci (str) a základní čištění textu
+surovy_zaznam = "   jan.novak@skola.cz ; 88 bodu ;  it-2a  "
+
+# Řetězce jsou neměnné (immutable) – metody vrací vždy nový řetězec
+ocisteny = surovy_zaznam.strip().replace("bodu", "bodů")
+
+# Rozdělení podle středníku a oříznutí mezer kolem jednotlivých částí
+surove_casti = ocisteny.split(";")
+email = surove_casti[0].strip().lower()
+skore_text = surove_casti[1].strip()
+trida = surove_casti[2].strip().upper()
+
+# Získání jména z e-mailu před zavináčem
+uzivatel = email.split("@")[0]
+jmeno_prijmeni = uzivatel.replace(".", " ").title()
+
+# Spojení čistých údajů zpět pomocí oddělovače a f-stringu
+prehled = " | ".join([jmeno_prijmeni, trida, skore_text])
+print(f"Zpracovaný záznam: {prehled}")`
+      },
+      {
+        num: 1,
+        fileName: "zpracovani_dat.py",
+        shortTitle: "Indexování a řezy (slice [start:stop:step])",
+        kicker: "FÁZE 1 · INDEXOVÁNÍ A ŘEZY SEKVENCÍ (SLICING)",
+        title: "Kladné a záporné indexování a řezy [start:stop:step]",
+        summary:
+          "Všechny sekvence v Pythonu (řetězce, seznamy i n-tice) podporují indexování od 0 zleva i od -1 zprava. Pomocí řezu sekvence[start:stop:step] vybereme podsekvenci od indexu start (včetně) po index stop (vyjma!) s krokem step. Vyzkoušejte si řezy živě v interaktivním pískovišti níže!",
+        concepts: [
+          "indexování od 0 a od -1",
+          "slice [start:stop:step]",
+          "start včetně, stop vyjma",
+          "zkrácené řezy [:n], [n:], [:]",
+          "obrácení sekvence [::-1]"
+        ],
+        diagramCaption: "Dvojí číslování indexů v Pythonu: kladné indexy rostou zleva od 0, záporné klesají zprava od -1.",
+        diagramSvg: `<svg viewBox="0 0 440 190" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="190" rx="8" fill="#08101a"/>
+          <text x="220" y="22" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="11" font-weight="bold">Kladné indexy:   0     1     2     3     4     5</text>
+          <g font-family="monospace" font-size="14" font-weight="bold" text-anchor="middle">
+            <rect x="64" y="34" width="46" height="44" rx="6" fill="#15263a" stroke="#32547a"/>
+            <text x="87" y="61" fill="#e2e8f0">P</text>
+            <rect x="116" y="34" width="46" height="44" rx="6" fill="#11362c" stroke="#34d399" stroke-width="2"/>
+            <text x="139" y="61" fill="#6ee7b7">Y</text>
+            <rect x="168" y="34" width="46" height="44" rx="6" fill="#11362c" stroke="#34d399" stroke-width="2"/>
+            <text x="191" y="61" fill="#6ee7b7">T</text>
+            <rect x="220" y="34" width="46" height="44" rx="6" fill="#11362c" stroke="#34d399" stroke-width="2"/>
+            <text x="243" y="61" fill="#6ee7b7">H</text>
+            <rect x="272" y="34" width="46" height="44" rx="6" fill="#15263a" stroke="#32547a"/>
+            <text x="295" y="61" fill="#e2e8f0">O</text>
+            <rect x="324" y="34" width="46" height="44" rx="6" fill="#15263a" stroke="#32547a"/>
+            <text x="347" y="61" fill="#e2e8f0">N</text>
+          </g>
+          <text x="220" y="98" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold">Záporné indexy: -6    -5    -4    -3    -2    -1</text>
+          <rect x="32" y="114" width="376" height="62" rx="8" fill="#102033" stroke="#38bdf8"/>
+          <text x="220" y="136" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="11.5" font-weight="bold">"PYTHON"[1:4] -> "YTH" (index 1, 2, 3 – index 4 už nepatří!)</text>
+          <text x="220" y="158" text-anchor="middle" fill="#fde68a" font-family="monospace" font-size="11">"PYTHON"[::-1] -> "NOHTYP"  |  "PYTHON"[::2] -> "PTO"</text>
+        </svg>`,
+        hasSlicePlayground: true,
+        refs: [
+          { label: "Common Sequence Operations (slicing)", url: "https://docs.python.org/3/library/stdtypes.html#common-sequence-operations" },
+          { label: "Built-in slice() object", url: "https://docs.python.org/3/library/functions.html#slice" }
+        ],
+        tip:
+          "Proč je horní mez stop vyloučena (exclusive)? Protože délka řezu a[start:stop] se pak rovná přesně stop - start (např. a[1:4] má 4 - 1 = 3 prvky) a dva navazující řezy a[:3] + a[3:] dají dohromady celý původní celek bez překryvu.",
+        annotations: [
+          {
+            blockId: "f1-indexing-bounds",
+            startLine: 18,
+            endLine: 25,
+            title: "Přímý přístup k prvnímu [0] a poslednímu [-1] znaku a rozdělení kódu",
+            snippet: `prvni_znak = trida[0]       # 'I'\nposledni_znak = trida[-1]   # 'A'\nobor = trida[:2]            # 'IT' (od začátku po index 2 vyjma)\nrocnik_skupina = trida[3:]  # '2A' (od indexu 3 až do konce)`,
+            explanation:
+              "Záporný index <code>-1</code> vždy ukazuje na poslední prvek bez ohledu na délku sekvence. Vynechání hodnoty před dvojtečkou (<code>[:2]</code>) znamená začátek od indexu <code>0</code>, vynechání za dvojtečkou (<code>[3:]</code>) pak pokračování až do úplného konce.",
+            warning:
+              "Přímé indexování mimo rozsah (např. <code>trida[99]</code>) vyhodí <code>IndexError</code>, ale řez mimo rozsah (<code>trida[:99]</code>) je bezpečný a vrátí všechny dostupné prvky.",
+            refLabel: "Common Sequence Operations",
+            refUrl: "https://docs.python.org/3/library/stdtypes.html#common-sequence-operations"
+          },
+          {
+            blockId: "f1-step-reverse",
+            startLine: 27,
+            endLine: 33,
+            title: "Krok řezu [::2], obrácení sekvence [::-1] a výřez skóre",
+            snippet: `body_retezec = skore_text[:-5]   # '88' (odřízne ' bodů' zprava)\nbody = int(body_retezec)\n\nkazdy_druhy = trida[::2]         # 'I2' (krok 2)\nobracena_trida = trida[::-1]     # 'A2-TI' (záporný krok otočí pořadí)`,
+            explanation:
+              "Řez <code>skore_text[:-5]</code> elegantně odřízne posledních 5 znaků (<code>' bodů'</code>) a zbylý text převedeme na celé číslo <code>int()</code>. Třetí parametr řezu <code>step</code> určuje krok: <code>[::2]</code> bere každý druhý znak a <code>[::-1]</code> projde sekvenci pozpátku.",
+            warning:
+              "Pokud použijete záporný krok (např. <code>[4:1:-1]</code>), musí být <code>start</code> větší než <code>stop</code>, jinak dostanete prázdný řetězec <code>\"\"</code>.",
+            refLabel: "Built-in slice()",
+            refUrl: "https://docs.python.org/3/library/functions.html#slice"
+          }
+        ],
+        code: `# Fáze 1: Indexování a řezy (slice [start:stop:step])
+surovy_zaznam = "   jan.novak@skola.cz ; 88 bodu ;  it-2a  "
+ocisteny = surovy_zaznam.strip().replace("bodu", "bodů")
+
+surove_casti = ocisteny.split(";")
+email = surove_casti[0].strip().lower()
+skore_text = surove_casti[1].strip()
+trida = surove_casti[2].strip().upper()
+
+uzivatel = email.split("@")[0]
+jmeno_prijmeni = uzivatel.replace(".", " ").title()
+
+# Kladné a záporné indexy + řezy [start:stop:step]
+prvni_znak = trida[0]       # 'I'
+posledni_znak = trida[-1]   # 'A'
+obor = trida[:2]            # 'IT' (indexy 0 a 1; index 2 je vyloučen)
+rocnik_skupina = trida[3:]  # '2A' (od indexu 3 do konce)
+
+# Odříznutí posledních 5 znaků (" bodů") pomocí záporného stop indexu
+body = int(skore_text[:-5])
+
+kazdy_druhy = trida[::2]         # 'I2'
+obracena_trida = trida[::-1]     # 'A2-TI'
+
+print(f"{jmeno_prijmeni} | Obor: {obor}, skupina: {rocnik_skupina} | Body: {body}")
+print(f"První/poslední znak: {prvni_znak}/{posledni_znak} | Pozpátku: {obracena_trida}")`
+      },
+      {
+        num: 2,
+        fileName: "zpracovani_dat.py",
+        shortTitle: "Seznamy (list) a metody úprav",
+        kicker: "FÁZE 2 · SEZNAMY (LIST) A PROMĚNLIVOST (MUTABILITY)",
+        title: "Seznamy (list): přidávání, odebírání, operátor in a řazení",
+        summary:
+          "Na rozdíl od řetězců je seznam (list) proměnlivá (mutable) struktura – prvky můžeme přidávat (.append(), .extend(), .insert()), odebírat (.pop(), .remove()) i měnit na místě. Naučíme se také rozdíl mezi funkcí sorted(seznam), která vrací nový seznam, a metodou seznam.sort(), která mění původní seznam na místě (včetně parametru key).",
+        concepts: [
+          "proměnlivost (mutable list)",
+          ".append(x) vs .extend(iter)",
+          ".insert(i, x) / .pop(i) / .remove(x)",
+          "operátor in a len()",
+          "sorted(x) vs x.sort(key=..., reverse=True)"
+        ],
+        diagramCaption: "Rozdíl mezi .append([4, 5]) (vloží vnořený seznam) a .extend([4, 5]) (připojí jednotlivé prvky).",
+        diagramSvg: `<svg viewBox="0 0 440 205" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="205" rx="8" fill="#08101a"/>
+          <rect x="18" y="16" width="404" height="36" rx="8" fill="#132438" stroke="#38bdf8"/>
+          <text x="220" y="39" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="11.5" font-weight="bold">Výchozí seznam: body_seznam = [88, 95, 72]</text>
+
+          <rect x="18" y="68" width="194" height="58" rx="8" fill="#132438" stroke="#fbbf24" stroke-width="1.8"/>
+          <text x="115" y="88" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="10.5" font-weight="bold">.append([60, 81])</text>
+          <text x="115" y="109" text-anchor="middle" fill="#fde68a" font-family="monospace" font-size="10">[88, 95, 72, [60, 81]]</text>
+
+          <rect x="228" y="68" width="194" height="58" rx="8" fill="#132438" stroke="#34d399" stroke-width="1.8"/>
+          <text x="325" y="88" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="10.5" font-weight="bold">.extend([60, 81])</text>
+          <text x="325" y="109" text-anchor="middle" fill="#a7f3d0" font-family="monospace" font-size="10">[88, 95, 72, 60, 81]</text>
+
+          <rect x="18" y="140" width="404" height="50" rx="8" fill="#102033" stroke="#c084fc" stroke-width="1.8"/>
+          <text x="220" y="160" text-anchor="middle" fill="#e9d5ff" font-family="monospace" font-size="10.5" font-weight="bold">sorted(seznam, reverse=True) -> vrátí NOVÝ seznam (původní zachová)</text>
+          <text x="220" y="178" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">seznam.sort() -> seřadí seznam NA MÍSTĚ a vrátí None!</text>
+        </svg>`,
+        refs: [
+          { label: "More on Lists (Python Tutorial)", url: "https://docs.python.org/3/tutorial/datastructures.html#more-on-lists" },
+          { label: "Sorting HOW TO (sorted vs sort)", url: "https://docs.python.org/3/howto/sorting.html" }
+        ],
+        tip:
+          "Nikdy nepište vysledek = seznam.sort(), protože metoda .sort() mění seznam přímo na místě a vrací hodnotu None! Pokud chcete uložit seřazenou kopii do nové proměnné, použijte vysledek = sorted(seznam).",
+        annotations: [
+          {
+            blockId: "f2-list-mutations",
+            startLine: 18,
+            endLine: 31,
+            title: "Přidávání a odebírání prvků: .append(), .extend(), .insert(), .pop() a .remove()",
+            snippet: `body_studentu: list[int] = [body, 95, 72]\nbody_studentu.append(64)          # přidá 1 prvek na konec\nbody_studentu.extend([91, 58])    # připojí všechny prvky z dalšího seznamu\nbody_studentu.insert(1, 100)      # vloží 100 na index 1\n\nchyba_hodnota = body_studentu.pop()  # odebere a vrátí poslední prvek (58)\nif 64 in body_studentu:\n    body_studentu.remove(64)         # odebere první výskyt hodnoty 64`,
+            explanation:
+              "<code>.append(x)</code> přidá jediný prvek na konec seznamu, zatímco <code>.extend(kolekce)</code> rozbalí prvky z jiné kolekce a připojí je jednotlivě. Před voláním <code>.remove(x)</code> je dobré ověřit existenci prvku operátorem <code>in</code>, jinak by při nenalezení vznikla chyba <code>ValueError</code>.",
+            warning:
+              "Operátor <code>in</code> v seznamu prochází prvky postupně od začátku (složitost O(n)). Pro velmi časté vyhledávání tisíců hodnot se lépe hodí množina <code>set</code> nebo slovník <code>dict</code>.",
+            refLabel: "More on Lists",
+            refUrl: "https://docs.python.org/3/tutorial/datastructures.html#more-on-lists"
+          },
+          {
+            blockId: "f2-sorting",
+            startLine: 33,
+            endLine: 41,
+            title: "Řazení: funkce sorted() vs. metoda .sort(key=..., reverse=True)",
+            snippet: `sestupne = sorted(body_studentu, reverse=True)\n\njmena = ["jan novák", "Eva Dvořáková", "adam král"]\njmena.sort(key=str.lower)  # seřadí na místě bez ohledu na velikost písmen`,
+            explanation:
+              "Vestavěná funkce <code>sorted()</code> ponechá původní seznam nedotčený a vrátí novou seřazenou kopii. Parametr <code>key</code> určuje funkci, podle které se prvky porovnávají – např. <code>key=str.lower</code> nebo <code>key=len</code>.",
+            warning:
+              "Volání <code>jmena.sort(...)</code> nevrací seřazený seznam, ale <code>None</code>. Původní proměnná <code>jmena</code> se změní přímo v paměti.",
+            refLabel: "Sorting HOW TO",
+            refUrl: "https://docs.python.org/3/howto/sorting.html"
+          }
+        ],
+        code: `# Fáze 2: Seznamy (list) a metody pro úpravu a řazení prvků
+surovy_zaznam = "   jan.novak@skola.cz ; 88 bodu ;  it-2a  "
+ocisteny = surovy_zaznam.strip().replace("bodu", "bodů")
+surove_casti = ocisteny.split(";")
+skore_text = surove_casti[1].strip()
+body = int(skore_text[:-5])
+
+# Seznam (list) je proměnlivý (mutable) – můžeme ho upravovat na místě
+body_studentu: list[int] = [body, 95, 72]
+body_studentu.append(64)          # přidá 1 prvek na konec -> [88, 95, 72, 64]
+body_studentu.extend([91, 58])    # připojí prvky dalšího seznamu -> [..., 91, 58]
+body_studentu.insert(1, 100)      # vloží hodnotu 100 na index 1
+
+# Odebírání prvků: .pop() odebere podle indexu, .remove() podle hodnoty
+posledni_odebrany = body_studentu.pop()  # odebere a vrátí 58
+if 64 in body_studentu:
+    body_studentu.remove(64)
+
+# sorted() vrátí NOVÝ seřazený seznam, původní zůstane zachován
+sestupne = sorted(body_studentu, reverse=True)
+
+# .sort(key=...) seřadí seznam přímo na místě podle zadaného klíče
+jmena = ["jan novák", "Eva Dvořáková", "adam král"]
+jmena.sort(key=str.lower)
+
+print(f"Počet záznamů: {len(body_studentu)} | Původní: {body_studentu}")
+print(f"Seřazeno sestupně: {sestupne} | Odebráno: {posledni_odebrany}")
+print(f"Jména abecedně: {jmena}")`
+      },
+      {
+        num: 3,
+        fileName: "zpracovani_dat.py",
+        shortTitle: "Vestavěné funkce: enumerate, zip, sum, min, max, any, all",
+        kicker: "FÁZE 3 · VESTAVĚNÉ FUNKCE NAD SEKVENCEMI",
+        title: "Elegance v Pythonu: enumerate(), zip(), sum(), min(), max(), any() a all()",
+        summary:
+          "V Pythonu téměř nikdy nepotřebujeme psát cyklus for i in range(len(seznam)). Pro získání pořadového čísla i prvku slouží enumerate(seznam, start=1), pro souběžné procházení více seznamů funkce zip(jmena, body) a pro rychlé agregace a logické dotazy funkce sum(), min(), max(), any() a all().",
+        concepts: [
+          "enumerate(kolekce, start=1)",
+          "zip(a, b)",
+          "sum() / min() / max()",
+          "any() a all()",
+          "rozbalování n-tic (tuple unpacking)"
+        ],
+        diagramCaption: "Funkce zip() spáruje prvky na stejných pozicích do dvojic, enumerate() přidá pořadové číslo.",
+        diagramSvg: `<svg viewBox="0 0 440 205" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="205" rx="8" fill="#08101a"/>
+          <rect x="18" y="16" width="188" height="82" rx="8" fill="#132438" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="112" y="36" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="10.5" font-weight="bold">jmena &amp; body_seznam</text>
+          <text x="30" y="56" fill="#e2e8f0" font-family="monospace" font-size="10">["Jan", "Eva", "Adam"]</text>
+          <text x="30" y="74" fill="#fbbf24" font-family="monospace" font-size="10">[ 88,    95,    72  ]</text>
+          <text x="30" y="90" fill="#94a3b8" font-family="monospace" font-size="9">indexy 0, 1, 2</text>
+
+          <line x1="206" y1="57" x2="236" y2="57" stroke="#34d399" stroke-width="2"/>
+          <polygon points="235,53 242,57 235,61" fill="#34d399"/>
+
+          <rect x="244" y="16" width="178" height="82" rx="8" fill="#132438" stroke="#34d399" stroke-width="1.8"/>
+          <text x="333" y="36" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="10.5" font-weight="bold">enumerate(zip(...), 1)</text>
+          <text x="256" y="56" fill="#a7f3d0" font-family="monospace" font-size="10">(1, ("Jan", 88))</text>
+          <text x="256" y="73" fill="#a7f3d0" font-family="monospace" font-size="10">(2, ("Eva", 95))</text>
+          <text x="256" y="90" fill="#a7f3d0" font-family="monospace" font-size="10">(3, ("Adam", 72))</text>
+
+          <rect x="18" y="114" width="404" height="74" rx="8" fill="#102033" stroke="#fbbf24" stroke-width="1.8"/>
+          <text x="32" y="135" fill="#fbbf24" font-family="monospace" font-size="10.5" font-weight="bold">Agregace a logické testy nad sekvencí:</text>
+          <text x="32" y="155" fill="#e2e8f0" font-family="monospace" font-size="10">sum(body) / len(body) -> průměr  |  min(body) / max(body) -> extrémy</text>
+          <text x="32" y="174" fill="#6ee7b7" font-family="monospace" font-size="10">all(b >= 50 for b in body) -> True  |  any(b == 100 for b in body) -> False</text>
+        </svg>`,
+        refs: [
+          { label: "Built-in enumerate()", url: "https://docs.python.org/3/library/functions.html#enumerate" },
+          { label: "Built-in zip()", url: "https://docs.python.org/3/library/functions.html#zip" },
+          { label: "Built-in any() and all()", url: "https://docs.python.org/3/library/functions.html#all" }
+        ],
+        tip:
+          "Pokud mají dva seznamy předané do zip() různou délku, zastaví se zip() automaticky u kratšího z nich. Od Pythonu 3.10 lze přidat zip(a, b, strict=True), který při rozdílné délce vyvolá ValueError.",
+        annotations: [
+          {
+            blockId: "f3-aggregates",
+            startLine: 5,
+            endLine: 11,
+            title: "Statistiky a logické ověření pomocí sum(), min(), max(), all() a any()",
+            snippet: `prumer = sum(body_studentu) / len(body_studentu)\nnejlepsi = max(body_studentu)\nnejhorsi = min(body_studentu)\n\nvsichni_uspeli = all(b >= 60 for b in body_studentu)\nnekdo_plny_pocet = any(b == 100 for b in body_studentu)`,
+            explanation:
+              "Funkce <code>sum()</code>, <code>min()</code> a <code>max()</code> spočítají součet a extrémy bez ručního cyklu. Funkce <code>all()</code> vrátí <code>True</code>, jen pokud podmínka platí pro <strong>všechny</strong> prvky, zatímco <code>any()</code> vrátí <code>True</code>, jakmile ji splní <strong>alespoň jeden</strong> prvek (navíc obě vyhodnocují zkráceně – zastaví se hned při prvním rozhodujícím prvku).",
+            warning:
+              "Volání <code>min([])</code> nebo <code>max([])</code> nad prázdným seznamem vyvolá <code>ValueError</code>; v produkčním kódu lze předat výchozí hodnotu: <code>max(seznam, default=0)</code>.",
+            refLabel: "Built-in any() and all()",
+            refUrl: "https://docs.python.org/3/library/functions.html#all"
+          },
+          {
+            blockId: "f3-enumerate-zip",
+            startLine: 17,
+            endLine: 19,
+            title: "Souběžný průchod s číslováním: enumerate(zip(...), start=1)",
+            snippet: `for poradi, (jmeno, body) in enumerate(zip(studenti, body_studentu), start=1):\n    print(f"{poradi}. {jmeno}: {body} bodů")`,
+            explanation:
+              "<code>zip(studenti, body_studentu)</code> spojí jméno a body na stejné pozici do dvojice <code>(jmeno, body)</code> a <code>enumerate(..., start=1)</code> k ní přidá lidsky čitelné pořadové číslo od jedničky. V hlavičce cyklu <code>for</code> celou strukturu rovnou rozbalíme.",
+            warning:
+              "Zápis <code>for i in range(len(studenti)):</code> je v Pythonu považován za neidiomatický (anti-pattern) – vždy upřednostněte <code>enumerate()</code> nebo <code>zip()</code>.",
+            refLabel: "Built-in enumerate()",
+            refUrl: "https://docs.python.org/3/library/functions.html#enumerate"
+          }
+        ],
+        code: `# Fáze 3: Užitečné vestavěné funkce (enumerate, zip, sum, min, max, any, all)
+studenti = ["Jan Novák", "Eva Dvořáková", "Adam Král", "Lucie Malá"]
+body_studentu = [88, 95, 72, 64]
+
+# Rychlé agregační výpočty nad číselným seznamem
+prumer = sum(body_studentu) / len(body_studentu)
+nejlepsi = max(body_studentu)
+nejhorsi = min(body_studentu)
+
+# Logické predikáty all() (všichni) a any() (alespoň jeden)
+vsichni_uspeli = all(b >= 60 for b in body_studentu)
+nekdo_plny_pocet = any(b == 100 for b in body_studentu)
+
+print(f"Průměr: {prumer:.1f} b. | Min: {nejhorsi} | Max: {nejlepsi}")
+print(f"Všichni >= 60 b.: {vsichni_uspeli} | Někdo 100 b.: {nekdo_plny_pocet}\\n")
+
+# zip() spáruje dva seznamy k sobě, enumerate(..., start=1) přidá pořadí
+for poradi, (jmeno, body) in enumerate(zip(studenti, body_studentu), start=1):
+    print(f"{poradi}. {jmeno}: {body} bodů")`
+      },
+      {
+        num: 4,
+        fileName: "zpracovani_dat.py",
+        shortTitle: "List comprehensions (generátorová notace)",
+        kicker: "FÁZE 4 · LIST COMPREHENSIONS",
+        title: "List comprehensions: transformace a filtrování v jednom čitelném výrazu",
+        summary:
+          "List comprehension (generátorová notace seznamu) nahrazuje zdlouhavý cyklus for s voláním .append() stručným a rychlým výrazem [vyraz for prvek in kolekce if podminka]. Ukážeme si filtrování úspěšných studentů, transformaci hodnot i použití ternárního výrazu (A if podminka else B) před klíčovým slovem for.",
+        concepts: [
+          "[vyraz for x in kolekce]",
+          "filtrování s if na konci",
+          "ternární výraz (A if ... else B)",
+          "čitelnost vs. vnořené comprehensions"
+        ],
+        diagramCaption: "Anatomie list comprehension: 1. co vložit do výsledku, 2. odkud brát prvky, 3. volitelný filtr.",
+        diagramSvg: `<svg viewBox="0 0 440 205" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="205" rx="8" fill="#08101a"/>
+          <rect x="18" y="20" width="404" height="52" rx="10" fill="#132438" stroke="#38bdf8" stroke-width="2"/>
+          <text x="220" y="51" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold">
+            <tspan fill="#fbbf24">[ jmeno.upper() </tspan>
+            <tspan fill="#38bdf8">for jmeno, b in zaznamy </tspan>
+            <tspan fill="#34d399">if b &gt;= 80 ]</tspan>
+          </text>
+
+          <rect x="18" y="90" width="124" height="94" rx="8" fill="#102033" stroke="#fbbf24"/>
+          <text x="80" y="112" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="10.5" font-weight="bold">1. Výstupní výraz</text>
+          <text x="80" y="134" text-anchor="middle" fill="#fde68a" font-family="monospace" font-size="10">jmeno.upper()</text>
+          <text x="80" y="156" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="9.5">Transformuje každý</text>
+          <text x="80" y="170" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="9.5">vybraný prvek.</text>
+
+          <rect x="158" y="90" width="124" height="94" rx="8" fill="#102033" stroke="#38bdf8"/>
+          <text x="220" y="112" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="10.5" font-weight="bold">2. Iterace</text>
+          <text x="220" y="134" text-anchor="middle" fill="#bae6fd" font-family="monospace" font-size="10">for jmeno, b in ...</text>
+          <text x="220" y="156" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="9.5">Prochází vstupní</text>
+          <text x="220" y="170" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="9.5">sekvenci prvků.</text>
+
+          <rect x="298" y="90" width="124" height="94" rx="8" fill="#102033" stroke="#34d399"/>
+          <text x="360" y="112" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="10.5" font-weight="bold">3. Filtr (volitelný)</text>
+          <text x="360" y="134" text-anchor="middle" fill="#a7f3d0" font-family="monospace" font-size="10">if b &gt;= 80</text>
+          <text x="360" y="156" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="9.5">Propustí jen prvky</text>
+          <text x="360" y="170" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="9.5">splňující podmínku.</text>
+        </svg>`,
+        refs: [
+          { label: "List Comprehensions (Python Tutorial)", url: "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions" }
+        ],
+        tip:
+          "Zlaté pravidlo čitelnosti: pokud se list comprehension nevejde pohodlně na jeden či dva řádky nebo obsahuje více než dva cykly for, raději použijte klasický cyklus for.",
+        annotations: [
+          {
+            blockId: "f4-filter-transform",
+            startLine: 6,
+            endLine: 11,
+            title: "Transformace i filtrování v jednom list comprehension",
+            snippet: `zaznamy = list(zip(studenti, body_studentu))\n\n# Transformace + filtr: vybere jen studenty s alespoň 80 body\nvyznamenani = [f"{jmeno} ({b} b.)" for jmeno, b in zaznamy if b >= 80]`,
+            explanation:
+              "Výraz <code>[f\"{jmeno} ({b} b.)\" for jmeno, b in zaznamy if b >= 80]</code> nahrazuje čtyřřádkový cyklus s pomocným prázdným seznamem a voláním <code>.append()</code>. Nejprve se vyhodnotí podmínka <code>if b >= 80</code> a jen u vyhovujících dvojic se sestaví naformátovaný řetězec.",
+            warning:
+              "Výsledek funkce <code>zip(...)</code> je jednorázový iterátor – proto ho převádíme na <code>list(zip(...))</code>, abychom ho mohli projít ve více výpočtech.",
+            refLabel: "List Comprehensions",
+            refUrl: "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions"
+          },
+          {
+            blockId: "f4-ternary-comp",
+            startLine: 13,
+            endLine: 16,
+            title: "Ternární podmínka (if ... else ...) uvnitř list comprehension",
+            snippet: `# Ternární výraz před 'for' přiřadí hodnotu všem prvkům podle podmínky\nhodnoceni = [\n    f"{jmeno}: PROSPĚL" if b >= 70 else f"{jmeno}: NEPROSPĚL"\n    for jmeno, b in zaznamy\n]`,
+            explanation:
+              "Když chceme do výsledného seznamu zařadit <strong>všechny</strong> prvky, ale každý upravit jinak podle podmínky, píšeme ternární výraz <code>hodnota_ano if podminka else hodnota_ne</code> ještě <strong>před</strong> klíčové slovo <code>for</code>.",
+            warning:
+              "Pozor na umístění <code>else</code>: filtrovací <code>if</code> na samém konci comprehension větev <code>else</code> nepodporuje – tam se prvky pouze vyřazují.",
+            refLabel: "List Comprehensions",
+            refUrl: "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions"
+          }
+        ],
+        code: `# Fáze 4: List comprehensions (generátorová notace seznamů)
+studenti = ["Jan Novák", "Eva Dvořáková", "Adam Král", "Lucie Malá"]
+body_studentu = [88, 95, 72, 64]
+
+# Uložíme dvojice (jméno, body) do seznamu, abychom je mohli opakovaně procházet
+zaznamy = list(zip(studenti, body_studentu))
+
+# 1. Transformace + filtrování (if na konci vybere jen prvky splňující podmínku)
+vyznamenani = [f"{jmeno} ({b} b.)" for jmeno, b in zaznamy if b >= 80]
+
+# 2. Ternární výraz (A if podminka else B) před 'for' upraví každý prvek
+hodnoceni = [
+    f"{jmeno}: PROSPĚL" if b >= 70 else f"{jmeno}: NEPROSPĚL"
+    for jmeno, b in zaznamy
+]
+
+# 3. Čistá transformace: přepočet bodů na procenta (maximum je 100)
+procenta = [round(b / 100 * 100, 1) for _, b in zaznamy]
+
+print("Vyznamenaní (>= 80 b.):", vyznamenani)
+print("Slovně:", hodnoceni)
+print("Procenta:", procenta)`
+      },
+      {
+        num: 5,
+        fileName: "zpracovani_dat.py",
+        shortTitle: "Slovníky (dict) – klíče, hodnoty a .get()",
+        kicker: "FÁZE 5 · SLOVNÍKY (DICT) A BEZPEČNÝ PŘÍSTUP",
+        title: "Slovníky (dict): dvojice klíč–hodnota, .get() a slučování (a | b)",
+        summary:
+          "Slovník (dict) ukládá data jako dvojice klíč: hodnota s bleskovým vyhledáváním podle klíče (hashovací tabulka, složitost O(1)). Přímý přístup slovnik[klic] při neexistujícím klíči vyhodí KeyError, proto v praxi často používáme bezpečnou metodu slovnik.get(klic, vychozi). Ukážeme si také .keys(), .values(), .items() a slučování slovníků operátorem |.",
+        concepts: [
+          "klíč: hodnota (hashable keys)",
+          "dict[klic] vs dict.get(klic, vychozi)",
+          ".keys() / .values() / .items()",
+          "sloučení slovníků (a | b)",
+          "operátor in hledá v klíčích"
+        ],
+        diagramCaption: "Hashovací tabulka dict: přímý přístup [klic] selže s KeyError, metoda .get() vrátí výchozí hodnotu.",
+        diagramSvg: `<svg viewBox="0 0 440 205" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="205" rx="8" fill="#08101a"/>
+          <rect x="18" y="18" width="194" height="168" rx="10" fill="#132438" stroke="#38bdf8" stroke-width="2"/>
+          <text x="115" y="40" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="11" font-weight="bold">student_profil: dict</text>
+          <line x1="18" y1="49" x2="212" y2="49" stroke="#243b55"/>
+          <text x="30" y="70" fill="#fbbf24" font-family="monospace" font-size="10">"jmeno"  -> "Jan Novák"</text>
+          <text x="30" y="92" fill="#fbbf24" font-family="monospace" font-size="10">"trida"  -> "IT-2A"</text>
+          <text x="30" y="114" fill="#fbbf24" font-family="monospace" font-size="10">"body"   -> 88</text>
+          <text x="30" y="136" fill="#6ee7b7" font-family="monospace" font-size="10">"znamka" -> 1  (přidáno)</text>
+          <text x="30" y="168" fill="#94a3b8" font-family="sans-serif" font-size="9.5">Klíč musí být neměnný (str, int, tuple).</text>
+
+          <rect x="230" y="18" width="192" height="78" rx="8" fill="#102033" stroke="#ef4444" stroke-width="1.8"/>
+          <text x="326" y="40" text-anchor="middle" fill="#f87171" font-family="monospace" font-size="10.5" font-weight="bold">profil["telefon"]</text>
+          <text x="326" y="60" text-anchor="middle" fill="#fecaca" font-family="monospace" font-size="10">Klíč chybí -> KeyError!</text>
+          <text x="326" y="78" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="9.5">Použijte, jen když klíč jistě existuje.</text>
+
+          <rect x="230" y="108" width="192" height="78" rx="8" fill="#102033" stroke="#34d399" stroke-width="1.8"/>
+          <text x="326" y="130" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="10.5" font-weight="bold">profil.get("telefon", "—")</text>
+          <text x="326" y="150" text-anchor="middle" fill="#a7f3d0" font-family="monospace" font-size="10">Klíč chybí -> vrátí "—"</text>
+          <text x="326" y="168" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="9.5">Bezpečné čtení volitelných dat.</text>
+        </svg>`,
+        refs: [
+          { label: "Mapping Types — dict", url: "https://docs.python.org/3/library/stdtypes.html#mapping-types-dict" },
+          { label: "Dictionaries (Python Tutorial)", url: "https://docs.python.org/3/tutorial/datastructures.html#dictionaries" }
+        ],
+        tip:
+          "Klíčem ve slovníku může být pouze hashovatelný (neměnný) objekt – tedy str, int, float nebo tuple neměnných prvků. Seznam (list) jako klíč použít nelze (vyvolá TypeError: unhashable type: 'list').",
+        annotations: [
+          {
+            blockId: "f5-dict-safe-get",
+            startLine: 5,
+            endLine: 18,
+            title: "Vytvoření slovníku, bezpečné čtení přes .get() a aktualizace klíčů",
+            snippet: `student_profil: dict[str, object] = {\n    "jmeno": "Jan Novák",\n    "trida": "IT-2A",\n    "body": 88,\n}\n\n# Bezpečné čtení neexistujícího klíče bez vyhození KeyError\ntelefon = student_profil.get("telefon", "neuvedeno")\n\n# Přidání nového klíče a sloučení se slovníkem doplňků (operátor |)\nstudent_profil["znamka"] = 1\nkompletni_profil = student_profil | {"ucast": "96 %", "stipendium": True}`,
+            explanation:
+              "Metoda <code>.get(klic, vychozi)</code> zkontroluje přítomnost klíče; pokud neexistuje, vrátí druhou zadanou hodnotu místo pádu programu s výjimkou <code>KeyError</code>. Od Pythonu 3.9 lze dva slovníky přehledně sloučit do nového slovníku operátorem sjednocení <code>a | b</code>.",
+            warning:
+              "Operátor <code>\"IT-2A\" in student_profil</code> hledá pouze mezi <strong>klíči</strong> slovníku, nikoli v hodnotách! Pro hledání v hodnotách použijte <code>\"IT-2A\" in student_profil.values()</code>.",
+            refLabel: "Mapping Types — dict",
+            refUrl: "https://docs.python.org/3/library/stdtypes.html#mapping-types-dict"
+          },
+          {
+            blockId: "f5-dict-items",
+            startLine: 20,
+            endLine: 23,
+            title: "Procházení dvojic klíč–hodnota pomocí .items()",
+            snippet: `for klic, hodnota in kompletni_profil.items():\n    print(f"  {klic:11s}: {hodnota}")`,
+            explanation:
+              "Metoda <code>.items()</code> vrací pohled na dvojice <code>(klic, hodnota)</code>, které v cyklu <code>for</code> rovnou rozbalíme. Pro přístup jen ke klíčům slouží <code>.keys()</code> a jen k hodnotám <code>.values()</code>.",
+            warning:
+              "Během iterace přes <code>.items()</code> nesmíte ze slovníku přidávat ani mazat klíče, jinak Python vyvolá <code>RuntimeError: dictionary changed size during iteration</code>.",
+            refLabel: "Dictionaries (Tutorial)",
+            refUrl: "https://docs.python.org/3/tutorial/datastructures.html#dictionaries"
+          }
+        ],
+        code: `# Fáze 5: Slovníky (dict) – klíče, hodnoty a bezpečný přístup
+student_profil: dict[str, object] = {
+    "jmeno": "Jan Novák",
+    "trida": "IT-2A",
+    "body": 88,
+}
+
+# Bezpečný přístup přes .get() zabrání chybě KeyError, pokud klíč chybí
+telefon = student_profil.get("telefon", "neuvedeno")
+print(f"Student: {student_profil['jmeno']} | Telefon: {telefon}")
+
+# Přidání nového klíče a sloučení slovníků operátorem | (Python 3.9+)
+student_profil["znamka"] = 1
+kompletni_profil = student_profil | {"ucast": "96 %", "stipendium": True}
+
+# Průchod všemi dvojicemi (klíč, hodnota) pomocí metody .items()
+print("Kompletní karta studenta:")
+for klic, hodnota in kompletni_profil.items():
+    print(f"  {klic:11s}: {hodnota}")`
+      },
+      {
+        num: 6,
+        fileName: "zpracovani_dat.py",
+        shortTitle: "Frekvenční analýza a seskupování do dict",
+        kicker: "FÁZE 6 · SLOVNÍKY V PRAXI (AGREGACE A SESKUPOVÁNÍ)",
+        title: "Frekvenční analýza (počítání výskytů) a seskupování záznamů podle klíče",
+        summary:
+          "Jedním z nejčastějších úkolů při zpracování dat je spočítat výskyty kategorií (frekvenční tabulka {trida: pocet}) a seskupit záznamy do seznamů uvnitř slovníku ({trida: [studenti...]}). Ukážeme si oba vzory pomocí .get() a .setdefault().",
+        concepts: [
+          "počítání: pocty[k] = pocty.get(k, 0) + 1",
+          "seskupování: skupiny.setdefault(k, []).append(x)",
+          "vnořené struktury dict[str, list[...]]",
+          "výpočet statistik po skupinách"
+        ],
+        diagramCaption: "Seskupení záznamů podle třídy: každý klíč třídy odkazuje na vlastní seznam studentů.",
+        diagramSvg: `<svg viewBox="0 0 440 205" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="205" rx="8" fill="#08101a"/>
+          <rect x="18" y="24" width="124" height="156" rx="10" fill="#132438" stroke="#38bdf8" stroke-width="2"/>
+          <text x="80" y="46" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="11" font-weight="bold">podle_trid</text>
+          <rect x="30" y="64" width="100" height="36" rx="6" fill="#0d1927" stroke="#34d399"/>
+          <text x="80" y="86" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="11" font-weight="bold">"IT-2A"</text>
+          <rect x="30" y="116" width="100" height="36" rx="6" fill="#0d1927" stroke="#fbbf24"/>
+          <text x="80" y="138" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold">"IT-2B"</text>
+
+          <line x1="130" y1="82" x2="178" y2="62" stroke="#34d399" stroke-width="2"/>
+          <polygon points="177,58 184,60 179,66" fill="#34d399"/>
+          <line x1="130" y1="134" x2="178" y2="148" stroke="#fbbf24" stroke-width="2"/>
+          <polygon points="179,144 184,150 177,152" fill="#fbbf24"/>
+
+          <rect x="186" y="24" width="236" height="68" rx="8" fill="#102033" stroke="#34d399" stroke-width="1.8"/>
+          <text x="198" y="45" fill="#6ee7b7" font-family="monospace" font-size="10" font-weight="bold">list[tuple[str, int]]:</text>
+          <text x="198" y="64" fill="#e2e8f0" font-family="monospace" font-size="10">[("Jan Novák", 88), ("Adam Král", 72),</text>
+          <text x="198" y="80" fill="#e2e8f0" font-family="monospace" font-size="10"> ("Petr Svoboda", 91)]  -> průměr 83.7 b.</text>
+
+          <rect x="186" y="108" width="236" height="72" rx="8" fill="#102033" stroke="#fbbf24" stroke-width="1.8"/>
+          <text x="198" y="129" fill="#fbbf24" font-family="monospace" font-size="10" font-weight="bold">list[tuple[str, int]]:</text>
+          <text x="198" y="148" fill="#e2e8f0" font-family="monospace" font-size="10">[("Eva Dvořáková", 95),</text>
+          <text x="198" y="164" fill="#e2e8f0" font-family="monospace" font-size="10"> ("Lucie Malá", 64)]    -> průměr 79.5 b.</text>
+        </svg>`,
+        refs: [
+          { label: "dict.setdefault()", url: "https://docs.python.org/3/library/stdtypes.html#dict.setdefault" },
+          { label: "collections.defaultdict", url: "https://docs.python.org/3/library/collections.html#collections.defaultdict" }
+        ],
+        tip:
+          "Vzor skupiny.setdefault(klic, []).append(polozka) patří k nejužitečnějším obratům v Pythonu: pokud klíč ještě neexistuje, založí pod ním prázdný seznam a rovnou vrátí referenci na něj.",
+        annotations: [
+          {
+            blockId: "f6-frequency-grouping",
+            startLine: 11,
+            endLine: 25,
+            title: "Počítání výskytů přes .get() a seskupování záznamů přes .setdefault()",
+            snippet: `pocty_ve_tride: dict[str, int] = {}\npodle_trid: dict[str, list[tuple[str, int]]] = {}\n\nfor jmeno, trida, body in vysledky:\n    # 1. Frekvenční analýza (kolik studentů je v každé třídě)\n    pocty_ve_tride[trida] = pocty_ve_tride.get(trida, 0) + 1\n\n    # 2. Seskupení dvojic (jméno, body) do seznamu pod klíčem třídy\n    podle_trid.setdefault(trida, []).append((jmeno, body))`,
+            explanation:
+              "V prvním kroku přičítáme jedničku k dosavadnímu počtu studentů v třídě (<code>pocty_ve_tride.get(trida, 0) + 1</code>). Ve druhém kroku metoda <code>.setdefault(trida, [])</code> zajistí, že pro každou třídu existuje seznam, a metoda <code>.append()</code> do něj přidá dvojici <code>(jmeno, body)</code>.",
+            warning:
+              "Při inicializaci prázdného seznamu pro novou třídu musíme vytvořit pokaždé <strong>nový</strong> objekt <code>[]</code> (což <code>setdefault(trida, [])</code> dělá), nikdy nesdílíme jeden společný seznam mezi více klíči.",
+            refLabel: "dict.setdefault()",
+            refUrl: "https://docs.python.org/3/library/stdtypes.html#dict.setdefault"
+          },
+          {
+            blockId: "f6-group-stats",
+            startLine: 27,
+            endLine: 32,
+            title: "Výpočet průměru a výpis jmen v jednotlivých skupinách",
+            snippet: `for trida, clenove in podle_trid.items():\n    prumer_tridy = sum(b for _, b in clenove) / len(clenove)\n    jmena_v_tride = ", ".join(j for j, _ in clenove)\n    print(f"Třída {trida} ({pocty_ve_tride[trida]} žáci): průměr {prumer_tridy:.1f} b. -> {jmena_v_tride}")`,
+            explanation:
+              "V každé skupině máme seznam dvojic <code>clenove</code>. Generátorový výraz <code>sum(b for _, b in clenove)</code> sečte pouze body (druhý prvek dvojice) bez nutnosti vytvářet meziseznam v paměti.",
+            warning:
+              "Podtržítko <code>_</code> v rozbalování dvojice <code>for _, b in clenove</code> je v Pythonu ustálená konvence pro proměnnou, jejíž hodnotu v daném místě nepotřebujeme.",
+            refLabel: "Mapping Types — dict",
+            refUrl: "https://docs.python.org/3/library/stdtypes.html#mapping-types-dict"
+          }
+        ],
+        code: `# Fáze 6: Slovníky v praxi – frekvenční analýza a seskupování
+vysledky: list[tuple[str, str, int]] = [
+    ("Jan Novák", "IT-2A", 88),
+    ("Eva Dvořáková", "IT-2B", 95),
+    ("Adam Král", "IT-2A", 72),
+    ("Lucie Malá", "IT-2B", 64),
+    ("Petr Svoboda", "IT-2A", 91),
+]
+
+pocty_ve_tride: dict[str, int] = {}
+podle_trid: dict[str, list[tuple[str, int]]] = {}
+
+for jmeno, trida, body in vysledky:
+    # 1. Frekvenční tabulka: přičteme 1 k dosavadnímu počtu (výchozí 0)
+    pocty_ve_tride[trida] = pocty_ve_tride.get(trida, 0) + 1
+
+    # 2. Seskupení (grouping): založí prázdný seznam pro novou třídu a přidá studenta
+    podle_trid.setdefault(trida, []).append((jmeno, body))
+
+# Výpis statistik po jednotlivých třídách
+for trida, clenove in podle_trid.items():
+    prumer_tridy = sum(b for _, b in clenove) / len(clenove)
+    jmena_v_tride = ", ".join(j for j, _ in clenove)
+    print(f"Třída {trida} ({pocty_ve_tride[trida]} žáci): průměr {prumer_tridy:.1f} b. -> {jmena_v_tride}")`
+      },
+      {
+        num: 7,
+        fileName: "zpracovani_dat.py",
+        shortTitle: "Dict a Set comprehensions ({k: v for ...})",
+        kicker: "FÁZE 7 · DICT A SET COMPREHENSIONS",
+        title: "Dict a Set comprehensions: dynamické mapování, inverze a deduplikace",
+        summary:
+          "Stejně jako seznamy lze v Pythonu pomocí složených závorek vytvářet také slovníky ({klic: hodnota for ... if ...}) a množiny ({vyraz for ...}). Naučíme se sestavit slovník průměrů po třídách, filtrovat položky slovníku podle hodnoty, prohodit klíče s hodnotami a získat unikátní množinu tříd.",
+        concepts: [
+          "{k: v for ... in ...} (dict comprehension)",
+          "{x for ... in ...} (set comprehension)",
+          "filtrování přes slovnik.items()",
+          "prohození klíčů a hodnot {v: k ...}",
+          "sorted(množina)"
+        ],
+        diagramCaption: "Složené závorky rozlišuje dvojtečka: {k: v for ...} tvoří dict, {x for ...} tvoří unikátní set.",
+        diagramSvg: `<svg viewBox="0 0 440 205" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="205" rx="8" fill="#08101a"/>
+          <rect x="18" y="18" width="404" height="80" rx="10" fill="#132438" stroke="#34d399" stroke-width="2"/>
+          <text x="32" y="40" fill="#6ee7b7" font-family="monospace" font-size="11" font-weight="bold">Dict comprehension (obsahuje dvojtečku k: v):</text>
+          <text x="32" y="61" fill="#e2e8f0" font-family="monospace" font-size="10.5">{trida: round(sum(b for _, b in c)/len(c), 1) for trida, c in podle_trid.items()}</text>
+          <text x="32" y="83" fill="#a7f3d0" font-family="monospace" font-size="10.5">Výsledek (dict): {"IT-2A": 83.7, "IT-2B": 79.5}</text>
+
+          <rect x="18" y="112" width="404" height="76" rx="10" fill="#102033" stroke="#fbbf24" stroke-width="2"/>
+          <text x="32" y="134" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold">Set comprehension (bez dvojtečky -> automaticky odstraní duplicity):</text>
+          <text x="32" y="155" fill="#e2e8f0" font-family="monospace" font-size="10.5">{trida for _, trida, _ in vysledky}</text>
+          <text x="32" y="175" fill="#fde68a" font-family="monospace" font-size="10.5">Výsledek (set):  {"IT-2A", "IT-2B"}</text>
+        </svg>`,
+        refs: [
+          { label: "Dict Comprehensions (PEP 274)", url: "https://docs.python.org/3/tutorial/datastructures.html#dictionaries" },
+          { label: "Set Types — set", url: "https://docs.python.org/3/library/stdtypes.html#set-types-set" }
+        ],
+        tip:
+          "Pozor na rozdíl mezi {} (prázdný slovník dict!) a set() (prázdná množina). Při generátorové notaci se ale typ pozná podle obsahu: {x for x in ...} je vždy množina set, zatímco {k: v for ...} je slovník dict.",
+        annotations: [
+          {
+            blockId: "f7-set-and-dict-comp",
+            startLine: 16,
+            endLine: 26,
+            title: "Set comprehension pro unikátní třídy a dict comprehension pro průměry a filtraci",
+            snippet: `unikatni_tridy: set[str] = {trida for _, trida, _ in vysledky}\n\nprumery_trid: dict[str, float] = {\n    trida: round(sum(b for _, b in clenove) / len(clenove), 1)\n    for trida, clenove in podle_trid.items()\n}\n\n# Filtrování slovníku: vybere jen studenty s alespoň 85 body\nbodovy_prehled = {jmeno: body for jmeno, _, body in vysledky}\nnadprumerni = {jmeno: body for jmeno, body in bodovy_prehled.items() if body >= 85}`,
+            explanation:
+              "Výraz <code>{trida for _, trida, _ in vysledky}</code> projde všechny záznamy a automaticky zahodí opakující se názvy tříd. Pomocí <em>dict comprehension</em> pak jedním výrazem převedeme seskupený slovník na mapu průměrů a z <code>bodovy_prehled.items()</code> odfiltrujeme jen studenty s 85 a více body.",
+            warning:
+              "Při prohození klíčů a hodnot pomocí <code>{v: k for k, v in slovnik.items()}</code> myslete na to, že pokud měly dva původní klíče stejnou hodnotu, pozdější dvojice přepíše tu dřívější.",
+            refLabel: "Set Types — set",
+            refUrl: "https://docs.python.org/3/library/stdtypes.html#set-types-set"
+          }
+        ],
+        code: `# Fáze 7: Dict a Set comprehensions ({k: v for ...} a {x for ...})
+vysledky: list[tuple[str, str, int]] = [
+    ("Jan Novák", "IT-2A", 88),
+    ("Eva Dvořáková", "IT-2B", 95),
+    ("Adam Král", "IT-2A", 72),
+    ("Lucie Malá", "IT-2B", 64),
+    ("Petr Svoboda", "IT-2A", 91),
+]
+
+podle_trid: dict[str, list[tuple[str, int]]] = {}
+for jmeno, trida, body in vysledky:
+    podle_trid.setdefault(trida, []).append((jmeno, body))
+
+# 1. Set comprehension: automaticky odstraní duplicitní názvy tříd
+unikatni_tridy: set[str] = {trida for _, trida, _ in vysledky}
+
+# 2. Dict comprehension: vytvoří slovník {třída: průměr_bodů}
+prumery_trid: dict[str, float] = {
+    trida: round(sum(b for _, b in clenove) / len(clenove), 1)
+    for trida, clenove in podle_trid.items()
+}
+
+# 3. Mapování {jméno: body} a následné filtrování přes .items()
+bodovy_prehled: dict[str, int] = {jmeno: body for jmeno, _, body in vysledky}
+nadprumerni: dict[str, int] = {
+    jmeno: body for jmeno, body in bodovy_prehled.items() if body >= 85
+}
+
+print("Unikátní třídy (seřazené):", sorted(unikatni_tridy))
+print("Průměry podle tříd:", prumery_trid)
+print("Studenti >= 85 bodů:", nadprumerni)`
+      },
+      {
+        num: 8,
+        fileName: "zpracovani_dat.py",
+        shortTitle: "Komplexní datový pipeline (finální mini-projekt)",
+        kicker: "FÁZE 8 · SPOJENÍ VŠECH KONCEPTŮ DO FUNKČNÍHO PIPELINE",
+        title: "Komplexní datový pipeline: od surového textu po strukturovaný report",
+        summary:
+          "V závěrečné fázi spojíme všechny naučené nástroje do přehledného, typovaného skriptu. Zpracujeme víceřádkový surový export z testovacího systému (.strip(), .splitlines()), očistíme e-maily, pomocí řezů (slice) rozložíme kód třídy na obor a ročník, sestavíme záznamy pomocí list comprehension, seskupíme je podle oboru do slovníku a vygenerujeme závěrečný report.",
+        concepts: [
+          ".splitlines() + list comprehension",
+          "slice na kód třídy (obor = trida[:2])",
+          "dict[str, list[dict]] seskupení",
+          "dict comprehension pro souhrnné statistiky",
+          "typované funkce (Python 3.11+)"
+        ],
+        diagramCaption: "Kompletní tok dat: Surový text (str) -> Parsování & Slice (list[dict]) -> Seskupení (dict) -> Report.",
+        diagramSvg: `<svg viewBox="0 0 440 205" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="205" rx="8" fill="#08101a"/>
+          <rect x="16" y="26" width="118" height="72" rx="8" fill="#132438" stroke="#fbbf24" stroke-width="1.8"/>
+          <text x="75" y="48" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="10.5" font-weight="bold">1. Surový str</text>
+          <text x="75" y="67" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="9">.strip().splitlines()</text>
+          <text x="75" y="83" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9">.split(";") + slice</text>
+
+          <line x1="134" y1="62" x2="156" y2="62" stroke="#38bdf8" stroke-width="2"/>
+          <polygon points="155,58 162,62 155,66" fill="#38bdf8"/>
+
+          <rect x="164" y="26" width="122" height="72" rx="8" fill="#132438" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="225" y="48" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="10.5" font-weight="bold">2. list[dict]</text>
+          <text x="225" y="67" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="9">list comprehension</text>
+          <text x="225" y="83" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9">čisté záznamy žáků</text>
+
+          <line x1="286" y1="62" x2="308" y2="62" stroke="#34d399" stroke-width="2"/>
+          <polygon points="307,58 314,62 307,66" fill="#34d399"/>
+
+          <rect x="316" y="26" width="108" height="72" rx="8" fill="#132438" stroke="#34d399" stroke-width="1.8"/>
+          <text x="370" y="48" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="10.5" font-weight="bold">3. dict skupin</text>
+          <text x="370" y="67" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="9">.setdefault()</text>
+          <text x="370" y="83" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9">{obor: [žáci...]}</text>
+
+          <rect x="16" y="118" width="408" height="68" rx="8" fill="#102033" stroke="#c084fc" stroke-width="1.8"/>
+          <text x="220" y="140" text-anchor="middle" fill="#e9d5ff" font-family="monospace" font-size="10.5" font-weight="bold">4. Závěrečný report (dict comprehension + enumerate + max/sum)</text>
+          <text x="220" y="160" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="9.5">Průměr oboru, nejlepší student (max s key=...) a pořadí úspěšných žáků.</text>
+        </svg>`,
+        refs: [
+          { label: "str.splitlines()", url: "https://docs.python.org/3/library/stdtypes.html#str.splitlines" },
+          { label: "Data Structures (Python Tutorial)", url: "https://docs.python.org/3/tutorial/datastructures.html" }
+        ],
+        tip:
+          "Všimněte si, jak rozdělení programu do malých funkcí s typovými anotacemi (parsuj_export, vytvor_report) zpřehlední kód: každá funkce přijímá čistý datový typ a vrací další čistou strukturu.",
+        annotations: [
+          {
+            blockId: "f8-raw-multiline",
+            startLine: 4,
+            endLine: 13,
+            title: "Víceřádkový surový textový export z testovacího systému",
+            snippet: `SUROVY_EXPORT = """\n  jan.novak@skola.cz ; 88 bodu ; it-2a\n  eva.dvorakova@skola.cz ; 95 bodu ; it-2b\n  ...\n"""`,
+            explanation:
+              "Trojité uvozovky <code>\"\"\"...\"\"\"</code> umožňují zapsat víceřádkový textový vstup přímo do skriptu. Řádky obsahují záměrné nekonzistence (okrajové mezery, <code>bodu</code> bez háčku, malá písmena u tříd), které v dalším kroku programově vyčistíme.",
+            warning:
+              "Prázdné řádky na začátku či konci víceřádkového řetězce spolehlivě odstraníme zavoláním <code>SUROVY_EXPORT.strip().splitlines()</code>.",
+            refLabel: "str.splitlines()",
+            refUrl: "https://docs.python.org/3/library/stdtypes.html#str.splitlines"
+          },
+          {
+            blockId: "f8-parse-function",
+            startLine: 16,
+            endLine: 32,
+            title: "Funkce parsuj_export() – spojení str, slice, list comprehension a dict",
+            snippet: `def parsuj_export(text: str) -> list[dict[str, str | int]]:\n    zaznamy: list[dict[str, str | int]] = []\n    for radek in text.strip().splitlines():\n        if not radek.strip():\n            continue\n        email_s, body_s, trida_s = [cast.strip() for cast in radek.split(";")]\n        ...\n        zaznamy.append({\n            "jmeno": jmeno,\n            "trida": trida,\n            "obor": trida[:2],\n            "rocnik": int(trida[3:-1]),\n            "body": int(body_s.replace("bodu", "bodů")[:-5]),\n        })\n    return zaznamy`,
+            explanation:
+              "V jediném průchodu spojíme všechny klíčové techniky: <em>list comprehension</em> ořízne mezery kolem sloupců po <code>.split(\";\")</code>, řez <code>trida[:2]</code> vytáhne kód oboru (<code>'IT'</code> nebo <code>'EK'</code>), řez <code>trida[3:-1]</code> získá číslo ročníku a výsledný záznam uložíme jako přehledný slovník <code>dict</code>.",
+            warning:
+              "Použití <code>trida[3:-1]</code> (místo pevného <code>trida[3]</code>) funguje i tehdy, kdyby měl ročník více číslic – odřízne jen pomlčku vlevo a písmeno skupiny vpravo.",
+            refLabel: "Data Structures",
+            refUrl: "https://docs.python.org/3/tutorial/datastructures.html"
+          },
+          {
+            blockId: "f8-report-function",
+            startLine: 35,
+            endLine: 56,
+            title: "Funkce vytvor_report() – seskupení, dict comprehension, max(key=...) a enumerate()",
+            snippet: `podle_oboru: dict[str, list[dict[str, str | int]]] = {}\nfor z in zaznamy:\n    podle_oboru.setdefault(str(z["obor"]), []).append(z)\n\nprumery_oboru = {\n    obor: round(sum(int(z["body"]) for z in clenove) / len(clenove), 1)\n    for obor, clenove in podle_oboru.items()\n}\n\nnejlepsi = max(zaznamy, key=lambda z: int(z["body"]))\nuspeli = sorted([z for z in zaznamy if int(z["body"]) >= 75], key=lambda z: int(z["body"]), reverse=True)`,
+            explanation:
+              "Záznamy seskupíme podle oboru pomocí <code>.setdefault()</code>, <em>dict comprehension</em> spočítá průměrné skóre pro každý obor, <code>max(..., key=...)</code> najde celkového vítěze a <code>enumerate(..., start=1)</code> vypíše seřazený žebříček úspěšných studentů.",
+            warning:
+              "Parametr <code>key=lambda z: int(z[\"body\"])</code> u funkcí <code>max()</code> a <code>sorted()</code> říká Pythonu, podle kterého klíče ve slovníku má studenty porovnávat.",
+            refLabel: "Sorting HOW TO",
+            refUrl: "https://docs.python.org/3/howto/sorting.html"
+          }
+        ],
+        code: `# Fáze 8: Komplexní datový pipeline (str + slice + list + dict + comprehensions)
+from pprint import pprint
+
+SUROVY_EXPORT = """
+  jan.novak@skola.cz ; 88 bodu ; it-2a
+  eva.dvorakova@skola.cz ; 95 bodu ; it-2b
+  adam.kral@skola.cz ; 72 bodu ; ek-3a
+  lucie.mala@skola.cz ; 64 bodu ; it-2b
+  petr.svoboda@skola.cz ; 91 bodu ; ek-3a
+  klara.vesela@skola.cz ; 99 bodu ; it-2a
+"""
+
+
+def parsuj_export(text: str) -> list[dict[str, str | int]]:
+    zaznamy: list[dict[str, str | int]] = []
+    for radek in text.strip().splitlines():
+        if not radek.strip():
+            continue
+        email_s, body_s, trida_s = [cast.strip() for cast in radek.split(";")]
+        jmeno = email_s.lower().split("@")[0].replace(".", " ").title()
+        trida = trida_s.upper()
+        zaznamy.append({
+            "jmeno": jmeno,
+            "trida": trida,
+            "obor": trida[:2],                  # slice prvních 2 znaků ('IT' / 'EK')
+            "rocnik": int(trida[3:-1]),         # slice čísla ročníku
+            "body": int(body_s.replace("bodu", "bodů")[:-5]),
+        })
+    return zaznamy
+
+
+def vytvor_report(zaznamy: list[dict[str, str | int]]) -> None:
+    # Seskupení studentů podle oboru do slovníku {obor: [záznamy...]}
+    podle_oboru: dict[str, list[dict[str, str | int]]] = {}
+    for z in zaznamy:
+        podle_oboru.setdefault(str(z["obor"]), []).append(z)
+
+    # Dict comprehension: průměr bodů za jednotlivé obory
+    prumery_oboru = {
+        obor: round(sum(int(z["body"]) for z in clenove) / len(clenove), 1)
+        for obor, clenove in podle_oboru.items()
+    }
+
+    nejlepsi = max(zaznamy, key=lambda z: int(z["body"]))
+    uspeli = sorted(
+        [z for z in zaznamy if int(z["body"]) >= 75],
+        key=lambda z: int(z["body"]),
+        reverse=True,
+    )
+
+    print("Průměry podle oborů:", prumery_oboru)
+    print(f"Nejlepší výsledek: {nejlepsi['jmeno']} ({nejlepsi['body']} b., {nejlepsi['trida']})\\n")
+    print("Žebříček úspěšných (>= 75 bodů):")
+    for poradi, z in enumerate(uspeli, start=1):
+        print(f"  {poradi}. {z['jmeno']} [{z['trida']}] – {z['body']} bodů")
+
+
+if __name__ == "__main__":
+    cista_data = parsuj_export(SUROVY_EXPORT)
+    vytvor_report(cista_data)`
+      }
+    ];
+
+    // Výpočet změněných řádků oproti předchozí fázi pomocí LCS diff
+    function computeChangedLineSet(prevCode, currCode) {
+      const currLines = currCode.split("\n");
+      if (!prevCode) {
+        const initialSet = new Set();
+        currLines.forEach((line, idx) => {
+          const trimmed = line.trim();
+          if (trimmed.length > 0 && !trimmed.startsWith("#")) {
+            initialSet.add(idx);
+          }
+        });
+        return initialSet;
+      }
+      const prevLines = prevCode.split("\n");
+      const n = prevLines.length;
+      const m = currLines.length;
+
+      const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+      for (let i = n - 1; i >= 0; i--) {
+        const pLine = prevLines[i];
+        for (let j = m - 1; j >= 0; j--) {
+          if (pLine === currLines[j]) {
+            dp[i][j] = dp[i + 1][j + 1] + 1;
+          } else {
+            dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+          }
+        }
+      }
+
+      const changed = new Set();
+      let i = 0;
+      let j = 0;
+      while (i < n && j < m) {
+        if (prevLines[i] === currLines[j]) {
+          i++;
+          j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          i++;
+        } else {
+          changed.add(j);
+          j++;
+        }
+      }
+      while (j < m) {
+        changed.add(j);
+        j++;
+      }
+      return changed;
+    }
+
+    // Jednoznačné přiřazení anotace ke každému zvýrazněnému řádku podle rozsahu startLine..endLine (1-based)
+    function resolveAnnotationForLine(phase, lineIndex) {
+      const annotations = phase.annotations || [];
+      if (annotations.length === 0) return null;
+
+      const lineNum1 = lineIndex + 1;
+
+      for (const ann of annotations) {
+        if (lineNum1 >= ann.startLine && lineNum1 <= ann.endLine) {
+          return ann;
+        }
+      }
+
+      let bestAnn = annotations[0];
+      let bestDist = Infinity;
+      for (const ann of annotations) {
+        const dist =
+          lineNum1 < ann.startLine
+            ? ann.startLine - lineNum1
+            : lineNum1 > ann.endLine
+            ? lineNum1 - ann.endLine
+            : 0;
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestAnn = ann;
+        }
+      }
+      return bestAnn;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // Zvýrazňovač syntaxe jazyka Python
+    function highlightPyLine(rawLine) {
+      const pyRegex =
+        /(#.*$)|([fFrRbB]?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"])*"|'(?:\\.|[^'])*'))|\b(from|import|as|def|class|return|with|for|in|while|True|False|None|if|else|elif|and|or|not|is|continue|break|lambda)\b|\b(str|int|float|bool|list|dict|tuple|set|object|len|sum|min|max|any|all|round|sorted|enumerate|zip|print|pprint)\b|\b(\d+(?:_\d+)*)\b/g;
+
+      let result = "";
+      let lastIndex = 0;
+      let match;
+
+      while ((match = pyRegex.exec(rawLine)) !== null) {
+        if (match.index > lastIndex) {
+          result += escapeHtml(rawLine.slice(lastIndex, match.index));
+        }
+
+        const full = match[0];
+        if (match[1] !== undefined) {
+          result += `<span class="tok-comment">${escapeHtml(full)}</span>`;
+        } else if (match[2] !== undefined) {
+          result += `<span class="tok-string">${escapeHtml(full)}</span>`;
+        } else if (match[3] !== undefined) {
+          result += `<span class="tok-keyword">${escapeHtml(full)}</span>`;
+        } else if (match[4] !== undefined) {
+          result += `<span class="tok-builtin">${escapeHtml(full)}</span>`;
+        } else if (match[5] !== undefined) {
+          result += `<span class="tok-number">${escapeHtml(full)}</span>`;
+        } else {
+          result += escapeHtml(full);
+        }
+
+        lastIndex = pyRegex.lastIndex;
+      }
+
+      if (lastIndex < rawLine.length) {
+        result += escapeHtml(rawLine.slice(lastIndex));
+      }
+
+      return result || " ";
+    }
+
+    // Interaktivní Slice Playground (živá vizualizace [start:stop:step] ve Fázi 1)
+    const sliceState = {
+      mode: "str", // "str" | "list"
+      strData: "PYTHON_OOP",
+      listData: ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"],
+      start: 1,
+      stop: 6,
+      step: 1,
+      useStart: true,
+      useStop: true
+    };
+
+    function computePythonSliceIndices(length, start, stop, step) {
+      if (step === 0) return [];
+      const indices = [];
+      let s = start;
+      let e = stop;
+
+      if (s === null) {
+        s = step > 0 ? 0 : length - 1;
+      } else {
+        if (s < 0) s += length;
+        if (s < 0) s = step > 0 ? 0 : -1;
+        if (s >= length) s = step > 0 ? length : length - 1;
+      }
+
+      if (e === null) {
+        e = step > 0 ? length : -1;
+      } else {
+        if (e < 0) e += length;
+        if (e < 0) e = step > 0 ? 0 : -1;
+        if (e >= length) e = step > 0 ? length : length - 1;
+      }
+
+      if (step > 0) {
+        for (let i = s; i < e; i += step) {
+          if (i >= 0 && i < length) indices.push(i);
+        }
+      } else {
+        for (let i = s; i > e; i += step) {
+          if (i >= 0 && i < length) indices.push(i);
+        }
+      }
+      return indices;
+    }
+
+    function renderSlicePlayground(container) {
+      const items = sliceState.mode === "str" ? sliceState.strData.split("") : sliceState.listData;
+      const len = items.length;
+
+      // Udržet posuvníky v platném rozmezí
+      const minIdx = -len;
+      const maxIdx = len;
+      if (sliceState.start < minIdx) sliceState.start = minIdx;
+      if (sliceState.start > maxIdx) sliceState.start = maxIdx;
+      if (sliceState.stop < minIdx) sliceState.stop = minIdx;
+      if (sliceState.stop > maxIdx) sliceState.stop = maxIdx;
+
+      const effectiveStart = sliceState.useStart ? sliceState.start : null;
+      const effectiveStop = sliceState.useStop ? sliceState.stop : null;
+      const selectedIndices = computePythonSliceIndices(len, effectiveStart, effectiveStop, sliceState.step);
+      const selectedSet = new Set(selectedIndices);
+
+      const startExpr = sliceState.useStart ? String(sliceState.start) : "";
+      const stopExpr = sliceState.useStop ? String(sliceState.stop) : "";
+      const stepExpr = sliceState.step !== 1 ? `:${sliceState.step}` : "";
+      const sourceLabel = sliceState.mode === "str" ? `"${sliceState.strData}"` : `["Po", "Út", "St", "Čt", "Pá", "So", "Ne"]`;
+      const sliceSyntax = `${sourceLabel}[${startExpr}:${stopExpr}${stepExpr}]`;
+
+      const selectedValues = selectedIndices.map((idx) => items[idx]);
+      const resultText =
+        sliceState.mode === "str"
+          ? `"${selectedValues.join("")}"`
+          : `[${selectedValues.map((v) => `"${v}"`).join(", ")}]`;
+
+      const cellsHtml = items
+        .map((val, idx) => {
+          const isSel = selectedSet.has(idx);
+          return `<div class="slice-cell ${isSel ? "selected" : ""}">
+            <span class="slice-idx-pos">${idx}</span>
+            <span class="slice-val">${escapeHtml(val)}</span>
+            <span class="slice-idx-neg">${idx - len}</span>
+          </div>`;
+        })
+        .join("");
+
+      container.innerHTML = `
+        <div class="slice-playground">
+          <div class="slice-pg-header">
+            <span class="slice-pg-title">Interaktivní laboratoř řezů (Slice)</span>
+            <div class="slice-mode-btns">
+              <button type="button" class="slice-mode-btn ${sliceState.mode === "str" ? "active" : ""}" data-mode="str">str: "PYTHON_OOP"</button>
+              <button type="button" class="slice-mode-btn ${sliceState.mode === "list" ? "active" : ""}" data-mode="list">list: dny v týdnu</button>
+            </div>
+          </div>
+
+          <div class="slice-cells">${cellsHtml}</div>
+
+          <div class="slice-controls-grid">
+            <div class="slice-control">
+              <label>
+                <input type="checkbox" id="pgUseStart" ${sliceState.useStart ? "checked" : ""} />
+                start: <span>${sliceState.useStart ? sliceState.start : "None"}</span>
+              </label>
+              <input type="range" id="pgStart" min="${minIdx}" max="${maxIdx}" value="${sliceState.start}" ${sliceState.useStart ? "" : "disabled"} />
+            </div>
+
+            <div class="slice-control">
+              <label>
+                <input type="checkbox" id="pgUseStop" ${sliceState.useStop ? "checked" : ""} />
+                stop: <span>${sliceState.useStop ? sliceState.stop : "None"}</span>
+              </label>
+              <input type="range" id="pgStop" min="${minIdx}" max="${maxIdx}" value="${sliceState.stop}" ${sliceState.useStop ? "" : "disabled"} />
+            </div>
+
+            <div class="slice-control">
+              <label>
+                step: <span>${sliceState.step}</span>
+              </label>
+              <input type="range" id="pgStep" min="-3" max="3" value="${sliceState.step}" />
+            </div>
+          </div>
+
+          <div class="slice-presets">
+            <button type="button" class="preset-chip" data-preset="first3">[:3] první tři</button>
+            <button type="button" class="preset-chip" data-preset="last2">[-2:] poslední dva</button>
+            <button type="button" class="preset-chip" data-preset="even">[::2] každý druhý</button>
+            <button type="button" class="preset-chip" data-preset="rev">[::-1] pozpátku</button>
+          </div>
+
+          <div class="slice-output-box">
+            <div class="slice-expr">&gt;&gt;&gt; ${escapeHtml(sliceSyntax)}</div>
+            <div class="slice-res">${escapeHtml(resultText)} <span style="color:#94a3b8;font-weight:400;">(${selectedValues.length} prvků)</span></div>
+          </div>
+        </div>
+      `;
+
+      // Napojení událostí uvnitř Slice Playground
+      container.querySelectorAll(".slice-mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          sliceState.mode = btn.getAttribute("data-mode");
+          const newLen = sliceState.mode === "str" ? sliceState.strData.length : sliceState.listData.length;
+          sliceState.useStart = true;
+          sliceState.useStop = true;
+          sliceState.start = 1;
+          sliceState.stop = Math.min(5, newLen);
+          sliceState.step = 1;
+          renderSlicePlayground(container);
+        });
+      });
+
+      const useStartEl = container.querySelector("#pgUseStart");
+      const useStopEl = container.querySelector("#pgUseStop");
+      const startEl = container.querySelector("#pgStart");
+      const stopEl = container.querySelector("#pgStop");
+      const stepEl = container.querySelector("#pgStep");
+
+      useStartEl.addEventListener("change", () => {
+        sliceState.useStart = useStartEl.checked;
+        renderSlicePlayground(container);
+      });
+      useStopEl.addEventListener("change", () => {
+        sliceState.useStop = useStopEl.checked;
+        renderSlicePlayground(container);
+      });
+      startEl.addEventListener("input", () => {
+        sliceState.start = Number(startEl.value);
+        renderSlicePlayground(container);
+      });
+      stopEl.addEventListener("input", () => {
+        sliceState.stop = Number(stopEl.value);
+        renderSlicePlayground(container);
+      });
+      stepEl.addEventListener("input", () => {
+        let val = Number(stepEl.value);
+        if (val === 0) val = sliceState.step > 0 ? -1 : 1; // step v Pythonu nesmí být 0
+        sliceState.step = val;
+        renderSlicePlayground(container);
+      });
+
+      container.querySelectorAll(".preset-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const preset = chip.getAttribute("data-preset");
+          if (preset === "first3") {
+            sliceState.useStart = false;
+            sliceState.useStop = true;
+            sliceState.stop = 3;
+            sliceState.step = 1;
+          } else if (preset === "last2") {
+            sliceState.useStart = true;
+            sliceState.start = -2;
+            sliceState.useStop = false;
+            sliceState.step = 1;
+          } else if (preset === "even") {
+            sliceState.useStart = false;
+            sliceState.useStop = false;
+            sliceState.step = 2;
+          } else if (preset === "rev") {
+            sliceState.useStart = false;
+            sliceState.useStop = false;
+            sliceState.step = -1;
+          }
+          renderSlicePlayground(container);
+        });
+      });
+    }
+
+    // Stav aplikace
+    let currentIndex = 0;
+    let currentAnnotationsMap = new Map();
+
+    // Reference na DOM prvky
+    const phaseCounterEl = document.getElementById("phaseCounter");
+    const progressFillEl = document.getElementById("progressFill");
+    const phaseSelectEl = document.getElementById("phaseSelect");
+    const btnPrevEl = document.getElementById("btnPrev");
+    const btnNextEl = document.getElementById("btnNext");
+    const phaseKickerEl = document.getElementById("phaseKicker");
+    const phaseTitleEl = document.getElementById("phaseTitle");
+    const phaseSummaryEl = document.getElementById("phaseSummary");
+    const phaseDiagramEl = document.getElementById("phaseDiagram");
+    const phaseDiagramCaptionEl = document.getElementById("phaseDiagramCaption");
+    const slicePlaygroundContainerEl = document.getElementById("slicePlaygroundContainer");
+    const phaseConceptsEl = document.getElementById("phaseConcepts");
+    const phaseChangesEl = document.getElementById("phaseChanges");
+    const phaseRefsEl = document.getElementById("phaseRefs");
+    const phaseTipEl = document.getElementById("phaseTip");
+    const fileNameEl = document.getElementById("fileName");
+    const codeCardEl = document.getElementById("codeCard");
+    const codeBodyEl = document.getElementById("codeBody");
+    const diffStatsEl = document.getElementById("diffStats");
+    const toggleDiffEl = document.getElementById("toggleDiff");
+    const btnCopyEl = document.getElementById("btnCopy");
+
+    // Modální okno
+    const explainModalEl = document.getElementById("explainModal");
+    const modalKickerEl = document.getElementById("modalKicker");
+    const modalTitleEl = document.getElementById("modalTitle");
+    const modalSnippetEl = document.getElementById("modalSnippet");
+    const modalExplanationEl = document.getElementById("modalExplanation");
+    const modalWarningEl = document.getElementById("modalWarning");
+    const modalRefLinkEl = document.getElementById("modalRefLink");
+    const modalCloseEl = document.getElementById("modalClose");
+    const modalOkBtnEl = document.getElementById("modalOkBtn");
+
+    function populateSelect() {
+      phaseSelectEl.innerHTML = "";
+      PHASES.forEach((phase, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `Fáze ${phase.num} / ${PHASES.length - 1} – ${phase.shortTitle}`;
+        phaseSelectEl.appendChild(opt);
+      });
+    }
+
+    function openAnnotationModal(annotation) {
+      if (!annotation) return;
+      const phase = PHASES[currentIndex];
+      modalKickerEl.textContent = `FÁZE ${phase.num} · ŘÁDKY ${annotation.startLine}–${annotation.endLine} · ${annotation.blockId}`;
+      modalTitleEl.textContent = annotation.title;
+      modalSnippetEl.textContent = annotation.snippet;
+      modalExplanationEl.innerHTML = annotation.explanation;
+      modalWarningEl.innerHTML = `<strong>Na co si dát pozor:</strong> ${annotation.warning}`;
+      modalRefLinkEl.textContent = `Dokumentace Python 3: ${annotation.refLabel} ↗`;
+      modalRefLinkEl.href = annotation.refUrl;
+
+      explainModalEl.classList.add("open");
+      modalCloseEl.focus();
+    }
+
+    function closeAnnotationModal() {
+      explainModalEl.classList.remove("open");
+    }
+
+    function selectPhase(index) {
+      if (index < 0 || index >= PHASES.length) return;
+      currentIndex = index;
+
+      const phase = PHASES[currentIndex];
+      const prevCode = currentIndex > 0 ? PHASES[currentIndex - 1].code : null;
+      const changedLines = computeChangedLineSet(prevCode, phase.code);
+
+      // Synchronizace horní navigace a progress baru
+      phaseCounterEl.textContent = `Fáze ${phase.num} / ${PHASES.length - 1}`;
+      progressFillEl.style.width = `${((currentIndex + 1) / PHASES.length) * 100}%`;
+      phaseSelectEl.value = String(currentIndex);
+      btnPrevEl.disabled = currentIndex === 0;
+      btnNextEl.disabled = currentIndex === PHASES.length - 1;
+      fileNameEl.textContent = phase.fileName;
+
+      // Levý didaktický panel
+      phaseKickerEl.textContent = phase.kicker;
+      phaseTitleEl.textContent = phase.title;
+      phaseSummaryEl.textContent = phase.summary;
+      phaseDiagramEl.innerHTML = phase.diagramSvg;
+      phaseDiagramCaptionEl.textContent = phase.diagramCaption;
+
+      // Interaktivní Slice Playground ve Fázi 1
+      if (phase.hasSlicePlayground) {
+        slicePlaygroundContainerEl.style.display = "block";
+        renderSlicePlayground(slicePlaygroundContainerEl);
+      } else {
+        slicePlaygroundContainerEl.style.display = "none";
+        slicePlaygroundContainerEl.innerHTML = "";
+      }
+
+      phaseConceptsEl.innerHTML = phase.concepts
+        .map((c) => `<span class="concept-badge">${escapeHtml(c)}</span>`)
+        .join("");
+
+      phaseChangesEl.innerHTML = "";
+      (phase.annotations || []).forEach((ann) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<strong>${escapeHtml(ann.title)}</strong><br>${ann.explanation}<br><span class="change-click-hint">🔍 Řádky ${ann.startLine}–${ann.endLine} · Klikni pro ukázku kódu a tip</span>`;
+        li.addEventListener("click", () => openAnnotationModal(ann));
+        phaseChangesEl.appendChild(li);
+      });
+
+      phaseRefsEl.innerHTML = (phase.refs || [])
+        .map(
+          (ref) =>
+            `<a class="ref-link" href="${escapeHtml(ref.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ref.label)} ↗</a>`
+        )
+        .join("");
+
+      phaseTipEl.textContent = phase.tip;
+
+      if (currentIndex === 0) {
+        diffStatsEl.textContent = `Základní skript (${changedLines.size} klikatelných řádků)`;
+      } else {
+        diffStatsEl.textContent = `+ ${changedLines.size} změněných řádků (klikni pro vysvětlení)`;
+      }
+
+      const lines = phase.code.split("\n");
+      currentAnnotationsMap = new Map();
+      changedLines.forEach((lineIdx) => {
+        const ann = resolveAnnotationForLine(phase, lineIdx);
+        if (ann) currentAnnotationsMap.set(lineIdx, ann);
+      });
+
+      const rowsHtml = lines
+        .map((line, idx) => {
+          const isChanged = changedLines.has(idx);
+          const ann = currentAnnotationsMap.get(idx);
+          const prevAnn = idx > 0 && changedLines.has(idx - 1) ? currentAnnotationsMap.get(idx - 1) : null;
+          const isBlockStart = isChanged && (!prevAnn || (ann && prevAnn.blockId !== ann.blockId));
+          const rowClass = isChanged ? "code-line is-changed" : "code-line";
+          const marker = isChanged ? "+" : " ";
+          const badgeHtml = isBlockStart && ann
+            ? `<span class="explain-pill" title="Klikni pro vysvětlení: ${escapeHtml(ann.title)}">? ${escapeHtml(ann.title)}</span>`
+            : "";
+
+          return `<tr class="${rowClass}" data-line="${idx}">
+            <td class="line-num">${idx + 1}</td>
+            <td class="line-marker">${marker}</td>
+            <td class="line-code">${highlightPyLine(line)}${badgeHtml}</td>
+          </tr>`;
+        })
+        .join("");
+
+      codeBodyEl.innerHTML = rowsHtml;
+    }
+
+    codeBodyEl.addEventListener("click", (event) => {
+      if (!toggleDiffEl.checked) return;
+      const row = event.target.closest("tr.code-line.is-changed");
+      if (!row) return;
+      const lineIdx = Number(row.getAttribute("data-line"));
+      const ann = currentAnnotationsMap.get(lineIdx);
+      if (ann) {
+        openAnnotationModal(ann);
+      }
+    });
+
+    toggleDiffEl.addEventListener("change", () => {
+      codeCardEl.classList.toggle("show-diff", toggleDiffEl.checked);
+    });
+
+    btnCopyEl.addEventListener("click", () => {
+      const codeText = PHASES[currentIndex].code;
+      const textarea = document.createElement("textarea");
+      textarea.value = codeText;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      let success = false;
+      try {
+        success = document.execCommand("copy");
+      } catch (err) {
+        success = false;
+      }
+      document.body.removeChild(textarea);
+
+      if (success) {
+        const originalText = btnCopyEl.textContent;
+        btnCopyEl.textContent = "Zkopírováno ✓";
+        btnCopyEl.classList.add("copied");
+        setTimeout(() => {
+          btnCopyEl.textContent = originalText;
+          btnCopyEl.classList.remove("copied");
+        }, 1800);
+      }
+    });
+
+    phaseSelectEl.addEventListener("change", () => {
+      selectPhase(Number(phaseSelectEl.value));
+    });
+    btnPrevEl.addEventListener("click", () => selectPhase(currentIndex - 1));
+    btnNextEl.addEventListener("click", () => selectPhase(currentIndex + 1));
+
+    modalCloseEl.addEventListener("click", closeAnnotationModal);
+    modalOkBtnEl.addEventListener("click", closeAnnotationModal);
+    explainModalEl.addEventListener("click", (event) => {
+      if (event.target === explainModalEl) {
+        closeAnnotationModal();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (explainModalEl.classList.contains("open")) {
+        if (event.key === "Escape") {
+          closeAnnotationModal();
+        }
+        return;
+      }
+
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      const selection = window.getSelection();
+      if (selection && selection.toString().length > 0) return;
+
+      if (event.key === "ArrowLeft") {
+        selectPhase(currentIndex - 1);
+      } else if (event.key === "ArrowRight") {
+        selectPhase(currentIndex + 1);
+      }
+    });
+
+    populateSelect();
+    selectPhase(0);
+  </script>
+</body>
+</html>

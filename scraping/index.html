@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Playwright v Pythonu – Krok za krokem k získávání dat z webů</title>
+  <style>
+    :root {
+      --bg-app: #08111a;
+      --bg-surface: #0f1c2b;
+      --bg-panel: #15263a;
+      --bg-code: #0a1420;
+      --bg-code-header: #102032;
+      --border: #203750;
+      --border-strong: #315376;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-pw: #2dd4bf;
+      --accent-py: #38bdf8;
+      --accent-amber: #f59e0b;
+      --diff-bg: rgba(245, 158, 11, 0.15);
+      --diff-bg-hover: rgba(245, 158, 11, 0.27);
+      --diff-border: #f59e0b;
+      --diff-badge: #fbbf24;
+      --radius: 12px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Horní lišta */
+    .topbar {
+      background: linear-gradient(180deg, #132438 0%, #0d1927 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1640px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(45, 212, 191, 0.15);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      display: grid;
+      place-items: center;
+      color: var(--accent-pw);
+      font-weight: 800;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .phase-counter {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-pw);
+      background: rgba(45, 212, 191, 0.12);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      border-radius: 8px;
+      padding: 7px 11px;
+    }
+
+    .phase-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .phase-select {
+      appearance: none;
+      background: var(--bg-panel);
+      color: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 36px 8px 13px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      min-width: 310px;
+      max-width: 440px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .phase-select:hover,
+    .phase-select:focus {
+      outline: none;
+      border-color: var(--accent-pw);
+      background: #1b314b;
+    }
+
+    .phase-select-arrow {
+      position: absolute;
+      right: 12px;
+      pointer-events: none;
+      color: var(--accent-pw);
+      font-size: 0.78rem;
+    }
+
+    .btn {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      font-family: var(--font-sans);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #1c334d;
+      border-color: var(--accent-pw);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #0d9488;
+      border-color: #2dd4bf;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #0f766e;
+    }
+
+    /* Dvousloupcová mřížka */
+    .main-grid {
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+      display: grid;
+      grid-template-columns: minmax(390px, 515px) minmax(0, 1fr);
+      gap: 22px;
+      flex: 1;
+      align-items: start;
+    }
+
+    @media (max-width: 1140px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Levý panel – didaktický výklad + SVG schéma */
+    .info-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 84px;
+      max-height: calc(100vh - 104px);
+      overflow-y: auto;
+    }
+
+    @media (max-width: 1140px) {
+      .info-card {
+        position: static;
+        max-height: none;
+      }
+    }
+
+    .phase-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-pw);
+    }
+
+    .info-card h2 {
+      font-size: 1.32rem;
+      line-height: 1.28;
+      color: #ffffff;
+      margin-top: 4px;
+    }
+
+    .phase-summary {
+      font-size: 0.94rem;
+      color: #cbd5e1;
+      line-height: 1.64;
+    }
+
+    .phase-summary code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .concepts-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .concept-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #5eead4;
+      background: rgba(45, 212, 191, 0.11);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 9px;
+    }
+
+    /* Schéma / SVG diagram */
+    .diagram-box {
+      background: #08101a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .diagram-caption {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Seznam změn v levém panelu */
+    .changes-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .changes-list li {
+      background: rgba(10, 20, 32, 0.78);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--diff-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.89rem;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .changes-list li:hover {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: var(--diff-border);
+    }
+
+    .changes-list li strong {
+      color: #ffffff;
+    }
+
+    .changes-list code {
+      font-family: var(--font-mono);
+      font-size: 0.83em;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .change-click-hint {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 0.76rem;
+      color: var(--diff-badge);
+      font-family: var(--font-mono);
+    }
+
+    /* Reference Playwrightu */
+    .refs-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ref-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #99f6e4;
+      background: rgba(13, 148, 136, 0.16);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      border-radius: 8px;
+      padding: 6px 10px;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ref-link:hover {
+      background: rgba(13, 148, 136, 0.32);
+      border-color: var(--accent-pw);
+      color: #ffffff;
+    }
+
+    .didactic-tip {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: #bae6fd;
+    }
+
+    .didactic-tip strong {
+      color: #38bdf8;
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Pravý panel – editor kódu */
+    .code-card {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+    }
+
+    .code-toolbar {
+      background: var(--bg-code-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .file-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot-r { background: #ef4444; }
+    .dot-y { background: #eab308; }
+    .dot-g { background: #22c55e; }
+
+    .filename {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .diff-stats {
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--diff-badge);
+      background: rgba(245, 158, 11, 0.13);
+      border: 1px solid rgba(245, 158, 11, 0.36);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-diff {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 8px;
+    }
+
+    .toggle-diff input {
+      accent-color: var(--diff-border);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .btn-copy {
+      background: rgba(45, 212, 191, 0.15);
+      border-color: rgba(45, 212, 191, 0.42);
+      color: #ccfbf1;
+      padding: 6px 12px;
+      font-size: 0.83rem;
+    }
+
+    .btn-copy.copied {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #10b981;
+      color: #a7f3d0;
+    }
+
+    /* Tabulka řádků kódu */
+    .code-scroll {
+      overflow-x: auto;
+      padding: 12px 0;
+    }
+
+    .code-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.62;
+    }
+
+    .code-line {
+      transition: background-color 0.12s ease;
+    }
+
+    .code-line:hover {
+      background-color: rgba(148, 163, 184, 0.06);
+    }
+
+    /* Zvýrazněné klikatelné řádky změn */
+    .code-card.show-diff .code-line.is-changed {
+      background-color: var(--diff-bg);
+      cursor: pointer;
+    }
+
+    .code-card.show-diff .code-line.is-changed:hover {
+      background-color: var(--diff-bg-hover);
+    }
+
+    .code-card.show-diff .code-line.is-changed .line-num {
+      box-shadow: inset 3px 0 0 var(--diff-border);
+      color: #fcd34d;
+      font-weight: 700;
+    }
+
+    .line-num {
+      width: 50px;
+      min-width: 50px;
+      text-align: right;
+      padding: 0 10px 0 12px;
+      color: var(--text-dim);
+      user-select: none;
+      vertical-align: top;
+    }
+
+    .line-marker {
+      width: 24px;
+      min-width: 24px;
+      text-align: center;
+      color: transparent;
+      font-weight: 700;
+      user-select: none;
+      vertical-align: top;
+    }
+
+    .code-card.show-diff .code-line.is-changed .line-marker {
+      color: var(--diff-badge);
+    }
+
+    .line-code {
+      padding: 0 20px 0 4px;
+      white-space: pre;
+      color: #e2e8f0;
+      vertical-align: top;
+    }
+
+    .explain-pill {
+      display: inline-block;
+      margin-left: 14px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      color: #fef3c7;
+      background: rgba(245, 158, 11, 0.3);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      vertical-align: middle;
+      opacity: 0.85;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .code-line.is-changed:hover .explain-pill {
+      opacity: 1;
+      background: rgba(245, 158, 11, 0.52);
+    }
+
+    .code-card:not(.show-diff) .explain-pill {
+      display: none;
+    }
+
+    /* Zvýraznění syntaxe Pythonu */
+    .tok-comment { color: #64748b; font-style: italic; }
+    .tok-keyword { color: #c084fc; font-weight: 600; }
+    .tok-type { color: #38bdf8; }
+    .tok-string { color: #6ee7b7; }
+    .tok-number { color: #fb923c; }
+    .tok-decorator { color: #f472b6; font-weight: 600; }
+
+    /* Modální okno s vysvětlením změny */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 9, 17, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #102033;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      max-width: 700px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: modalPop 0.16s ease-out;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      background: #14273e;
+    }
+
+    .modal-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--diff-badge);
+      margin-bottom: 4px;
+    }
+
+    .modal-title {
+      font-size: 1.18rem;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .modal-close {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid var(--border-strong);
+      color: #e2e8f0;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #f87171;
+      color: #ffffff;
+    }
+
+    .modal-body {
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-snippet {
+      background: #08101a;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--diff-border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .modal-explanation {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      line-height: 1.65;
+    }
+
+    .modal-explanation code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .modal-warning {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      color: #bae6fd;
+    }
+
+    .modal-warning strong {
+      color: #38bdf8;
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #0c1929;
+    }
+
+    /* Patička */
+    .footer-hint {
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--text-dim);
+      font-size: 0.82rem;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 2px 6px;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">PW</div>
+        <div>
+          <h1>Playwright v Pythonu – Krok za krokem k získávání dat z webů</h1>
+          <p>Interaktivní výukový průvodce web scrapingem nad cvičným portálem quotes.toscrape.com</p>
+        </div>
+      </div>
+
+      <div class="nav-controls">
+        <span id="phaseCounter" class="phase-counter">Fáze 0 / 8</span>
+
+        <button id="btnPrev" class="btn" type="button" title="Předchozí fáze (šipka vlevo)">
+          ← Předchozí
+        </button>
+
+        <div class="phase-select-wrap">
+          <select id="phaseSelect" class="phase-select" aria-label="Výběr vývojové fáze"></select>
+          <span class="phase-select-arrow" aria-hidden="true">▼</span>
+        </div>
+
+        <button id="btnNext" class="btn btn-primary" type="button" title="Další fáze (šipka vpravo)">
+          Další →
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <!-- Levý panel: výklad, SVG diagram, seznam změn a reference -->
+    <aside class="info-card" aria-live="polite">
+      <div>
+        <div id="phaseKicker" class="phase-kicker">FÁZE 0</div>
+        <h2 id="phaseTitle">Název fáze</h2>
+      </div>
+
+      <p id="phaseSummary" class="phase-summary"></p>
+
+      <div>
+        <div class="section-title">Názorné schéma fáze</div>
+        <div class="diagram-box">
+          <div id="phaseDiagram"></div>
+          <div id="phaseDiagramCaption" class="diagram-caption"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Klíčové koncepty Pythonu &amp; Playwrightu</div>
+        <div id="phaseConcepts" class="concepts-wrap"></div>
+      </div>
+
+      <div>
+        <div class="section-title">Co a proč se mění (klikni pro detail)</div>
+        <ul id="phaseChanges" class="changes-list"></ul>
+      </div>
+
+      <div>
+        <div class="section-title">Oficiální dokumentace Playwright for Python</div>
+        <div id="phaseRefs" class="refs-list"></div>
+      </div>
+
+      <div class="didactic-tip">
+        <strong>Na co si dát pozor</strong>
+        <span id="phaseTip"></span>
+      </div>
+    </aside>
+
+    <!-- Pravý panel: úplný Python skript fáze s klikatelným zvýrazněním změn -->
+    <section id="codeCard" class="code-card show-diff" aria-label="Úplný zdrojový kód Python skriptu">
+      <div class="code-toolbar">
+        <div class="file-meta">
+          <div class="dots" aria-hidden="true">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+          </div>
+          <span id="fileName" class="filename">scraper.py</span>
+          <span id="diffStats" class="diff-stats">Základní kostra</span>
+        </div>
+
+        <div class="toolbar-actions">
+          <label class="toggle-diff">
+            <input id="toggleDiff" type="checkbox" checked />
+            <span>Zvýraznit změny pozadím</span>
+          </label>
+          <button id="btnCopy" class="btn btn-copy" type="button">
+            Kopírovat kód
+          </button>
+        </div>
+      </div>
+
+      <div class="code-scroll">
+        <table class="code-table" aria-label="Zdrojový kód v jazyce Python">
+          <tbody id="codeBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-hint">
+    <div>
+      Navigace: přepínejte fáze přes výběrový seznam nebo klávesami <kbd>←</kbd> a <kbd>→</kbd> (pokud není otevřené okno).
+    </div>
+    <div>
+      Klikněte na libovolný <strong style="color:#fbbf24;">jantarově podbarvený řádek</strong> v kódu pro podrobné vysvětlení.
+    </div>
+  </footer>
+
+  <!-- Modální okno s vysvětlením konkrétní změny -->
+  <div id="explainModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div id="modalKicker" class="modal-kicker">VYSVĚTLENÍ ZMĚNY</div>
+          <h3 id="modalTitle" class="modal-title">Název změny</h3>
+        </div>
+        <button id="modalClose" class="modal-close" type="button" aria-label="Zavřít okno">✕</button>
+      </div>
+      <div class="modal-body">
+        <pre id="modalSnippet" class="modal-snippet"></pre>
+        <p id="modalExplanation" class="modal-explanation"></p>
+        <div id="modalWarning" class="modal-warning"></div>
+      </div>
+      <div class="modal-footer">
+        <a id="modalRefLink" class="ref-link" href="https://playwright.dev/python/docs/intro" target="_blank" rel="noopener noreferrer">
+          Dokumentace Playwright ↗
+        </a>
+        <button id="modalOkBtn" class="btn btn-primary" type="button">Rozumím</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Všech 9 logických fází (Fáze 0 až Fáze 8) tvorby Python scraperu s knihovnou Playwright (sync_api).
+    // Každý blok změn má unikátní ID a přesný rozsah řádků (1-based) pro jednoznačné zobrazení v modálním okně.
+    const PHASES = [
+      {
+        num: 0,
+        fileName: "scraper.py (+ terminál)",
+        shortTitle: "Příprava prostředí a kostra skriptu",
+        kicker: "FÁZE 0 · INSTALACE A ZÁKLADNÍ KOSTRA",
+        title: "Příprava virtuálního prostředí (venv), instalace Playwrightu a kostra skriptu",
+        summary:
+          "Než napíšeme první řádek scraperu, připravíme izolované virtuální prostředí Pythonu (venv), nainstalujeme balíček playwright a stáhneme prohlížeč Chromium. Poté vytvoříme základní kostru skriptu se správcem kontextu with sync_playwright() as p.",
+        concepts: [
+          "python -m venv .venv",
+          "pip install playwright",
+          "playwright install chromium",
+          "sync_playwright()",
+          "with kontextový manažer"
+        ],
+        diagramCaption: "Architektura: Python skript ovládá knihovnu Playwright, která řídí skutečný prohlížeč Chromium.",
+        diagramSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="210" rx="8" fill="#08101a"/>
+          <rect x="20" y="20" width="400" height="46" rx="8" fill="#132438" stroke="#315376"/>
+          <text x="34" y="39" fill="#fbbf24" font-family="monospace" font-size="10.5" font-weight="bold">1. Terminál: python -m venv .venv &amp;&amp; pip install playwright</text>
+          <text x="34" y="56" fill="#5eead4" font-family="monospace" font-size="10.5">2. Terminál: playwright install chromium</text>
+          <rect x="24" y="92" width="112" height="90" rx="10" fill="#15263a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="80" y="128" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="12" font-weight="bold">Python</text>
+          <text x="80" y="147" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="10">scraper.py</text>
+          <text x="80" y="164" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9.5">sync_api</text>
+          <line x1="136" y1="137" x2="166" y2="137" stroke="#2dd4bf" stroke-width="2"/>
+          <polygon points="166,133 174,137 166,141" fill="#2dd4bf"/>
+          <rect x="176" y="92" width="112" height="90" rx="10" fill="#15263a" stroke="#2dd4bf" stroke-width="2"/>
+          <text x="232" y="128" text-anchor="middle" fill="#5eead4" font-family="monospace" font-size="12" font-weight="bold">Playwright</text>
+          <text x="232" y="147" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="10">ovladač / CDP</text>
+          <text x="232" y="164" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9.5">auto-waiting</text>
+          <line x1="288" y1="137" x2="318" y2="137" stroke="#f59e0b" stroke-width="2"/>
+          <polygon points="318,133 326,137 318,141" fill="#f59e0b"/>
+          <rect x="328" y="92" width="90" height="90" rx="10" fill="#15263a" stroke="#f59e0b" stroke-width="2"/>
+          <text x="373" y="128" text-anchor="middle" fill="#fcd34d" font-family="monospace" font-size="12" font-weight="bold">Chromium</text>
+          <text x="373" y="147" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="10">DOM + JS</text>
+          <text x="373" y="164" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9.5">reálný web</text>
+        </svg>`,
+        refs: [
+          { label: "Installation (Python)", url: "https://playwright.dev/python/docs/intro" },
+          { label: "Library & sync_playwright", url: "https://playwright.dev/python/docs/library" }
+        ],
+        tip:
+          "Na rozdíl od jednoduchých HTTP knihoven (např. requests + BeautifulSoup) spouští Playwright plnohodnotný prohlížeč, takže zvládne i weby vykreslované JavaScriptem.",
+        annotations: [
+          {
+            id: "pw0-import",
+            startLine: 4,
+            endLine: 4,
+            title: "Import synchronního rozhraní sync_playwright",
+            snippet: `from playwright.sync_api import sync_playwright`,
+            explanation:
+              "Playwright nabízí dvě API: synchronní (<code>playwright.sync_api</code>) a asynchronní (<code>playwright.async_api</code>). Pro výuku i běžné skripty je synchronní rozhraní mnohem přehlednější, protože nevyžaduje <code>async/await</code>.",
+            warning:
+              "Před spuštěním skriptu je nutné kromě <code>pip install playwright</code> spustit i příkaz <code>playwright install chromium</code>, jinak knihovna nenajde spustitelný soubor prohlížeče.",
+            refLabel: "Library & sync_playwright",
+            refUrl: "https://playwright.dev/python/docs/library"
+          },
+          {
+            id: "pw0-context",
+            startLine: 7,
+            endLine: 14,
+            title: "Kontextový manažer with sync_playwright() as p",
+            snippet: `def main() -> None:\n    with sync_playwright() as p:\n        print("Playwright je připraven ke spuštění prohlížeče.")\n\n\nif __name__ == "__main__":\n    main()`,
+            explanation:
+              "Blok <code>with sync_playwright() as p:</code> nastartuje proces ovladače Playwrightu a po opuštění bloku (i v případě výjimky) ho bezpečně ukončí a uvolní systémové prostředky.",
+            warning:
+              "Vlastní kód skriptu nikdy nepojmenujte <code>playwright.py</code> – Python by pak importoval váš soubor místo nainstalované knihovny.",
+            refLabel: "Installation (Python)",
+            refUrl: "https://playwright.dev/python/docs/intro"
+          }
+        ],
+        code: `# Instalace v terminálu před prvním spuštěním:
+#   python -m venv .venv && pip install playwright && playwright install chromium
+
+from playwright.sync_api import sync_playwright
+
+
+def main() -> None:
+    # Správce kontextu spustí ovladač Playwrightu a na konci ho bezpečně ukončí.
+    with sync_playwright() as p:
+        print("Playwright je připraven ke spuštění prohlížeče.")
+
+
+if __name__ == "__main__":
+    main()`
+      },
+      {
+        num: 1,
+        fileName: "scraper.py",
+        shortTitle: "Spuštění prohlížeče a otevření webu",
+        kicker: "FÁZE 1 · PROHLÍŽEČ A NAVIGACE",
+        title: "Spuštění prohlížeče Chromium, otevření stránky a načtení titulku",
+        summary:
+          "V objektu Playwrightu spustíme prohlížeč Chromium v viditelném režimu (headless=False), otevřeme novou kartu (new_page()), načteme cvičný portál https://quotes.toscrape.com, vypíšeme jeho titulek (page.title()) a prohlížeč korektně zavřeme.",
+        concepts: [
+          "p.chromium.launch(headless=False)",
+          "browser.new_page()",
+          "page.goto(url)",
+          "page.title()",
+          "browser.close()"
+        ],
+        diagramCaption: "Hierarchie objektů v Playwrightu: Playwright -> Browser -> Page (karta prohlížeče).",
+        diagramSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="210" rx="8" fill="#08101a"/>
+          <rect x="20" y="24" width="118" height="162" rx="10" fill="#15263a" stroke="#2dd4bf" stroke-width="2"/>
+          <text x="79" y="52" text-anchor="middle" fill="#5eead4" font-family="monospace" font-size="11.5" font-weight="bold">Browser</text>
+          <text x="79" y="74" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="10">chromium.launch</text>
+          <text x="79" y="92" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="10">headless=False</text>
+          <text x="79" y="155" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">browser.close()</text>
+          <line x1="138" y1="105" x2="174" y2="105" stroke="#38bdf8" stroke-width="2"/>
+          <polygon points="174,101 182,105 174,109" fill="#38bdf8"/>
+          <text x="159" y="95" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="9.5">new_page()</text>
+          <rect x="184" y="24" width="236" height="162" rx="10" fill="#102033" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="196" y="36" width="212" height="24" rx="5" fill="#1e3550"/>
+          <text x="206" y="52" fill="#e2e8f0" font-family="monospace" font-size="10">https://quotes.toscrape.com</text>
+          <text x="302" y="92" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="13" font-weight="bold">Quotes to Scrape</text>
+          <text x="302" y="114" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="11">page.title() -> "Quotes to Scrape"</text>
+          <text x="302" y="148" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="10.5">Viditelné okno usnadní ladění</text>
+          <text x="302" y="164" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="10.5">a kontrolu načtení webu.</text>
+        </svg>`,
+        refs: [
+          { label: "BrowserType.launch", url: "https://playwright.dev/python/docs/api/class-browsertype#browser-type-launch" },
+          { label: "Page.goto", url: "https://playwright.dev/python/docs/api/class-page#page-goto" },
+          { label: "Page.title", url: "https://playwright.dev/python/docs/api/class-page#page-title" }
+        ],
+        tip:
+          "Během vývoje a ladění nastavujte headless=False, abyste na vlastní oči viděli, co prohlížeč na stránce dělá. Do produkce se pak přepíná na headless=True.",
+        annotations: [
+          {
+            id: "pw1-launch",
+            startLine: 6,
+            endLine: 8,
+            title: "Spuštění prohlížeče (launch) a otevření karty (new_page)",
+            snippet: `browser = p.chromium.launch(headless=False)\npage = browser.new_page()`,
+            explanation:
+              "Metoda <code>p.chromium.launch(headless=False)</code> otevře skutečné okno prohlížeče Chromium. Volání <code>browser.new_page()</code> v něm vytvoří novou čistou kartu (objekt <code>Page</code>), přes kterou budeme web ovládat.",
+            warning:
+              "Ve výchozím nastavení má <code>launch()</code> parametr <code>headless=True</code> (prohlížeč běží skrytě na pozadí bez grafického okna).",
+            refLabel: "BrowserType.launch",
+            refUrl: "https://playwright.dev/python/docs/api/class-browsertype#browser-type-launch"
+          },
+          {
+            id: "pw1-goto-close",
+            startLine: 10,
+            endLine: 15,
+            title: "Načtení adresy URL (page.goto), čtení titulku a zavření prohlížeče",
+            snippet: `page.goto("https://quotes.toscrape.com")\nprint("Titulek stránky:", page.title())\n\nbrowser.close()`,
+            explanation:
+              "<code>page.goto(...)</code> přejde na zadanou adresu a automaticky počká, až se stránka načte (událost <code>load</code>). Metoda <code>page.title()</code> vrátí obsah značky <code>&lt;title&gt;</code> a <code>browser.close()</code> korektně ukončí proces prohlížeče.",
+            warning:
+              "Adresa musí vždy začínat protokolem <code>https://</code> nebo <code>http://</code>, jinak <code>page.goto()</code> vyhodí chybu neplatné URL.",
+            refLabel: "Page.goto",
+            refUrl: "https://playwright.dev/python/docs/api/class-page#page-goto"
+          }
+        ],
+        code: `from playwright.sync_api import sync_playwright
+
+
+def main() -> None:
+    with sync_playwright() as p:
+        # Spustíme viditelné okno prohlížeče Chromium (headless=False).
+        browser = p.chromium.launch(headless=False)
+        page = browser.new_page()
+
+        # Přejdeme na cvičný web určený přímo pro výuku web scrapingu.
+        page.goto("https://quotes.toscrape.com")
+        print("Titulek stránky:", page.title())
+
+        # Po dokončení práce prohlížeč vždy zavřeme.
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()`
+      },
+      {
+        num: 2,
+        fileName: "scraper.py",
+        shortTitle: "Lokátory a načtení prvního prvku",
+        kicker: "FÁZE 2 · LOKÁTORY A DOM STRUKTURA",
+        title: "Lokátory (page.locator) a extrakce prvního citátu pomocí inner_text()",
+        summary:
+          "Prozkoumáme HTML strukturu stránky quotes.toscrape.com pomocí nástrojů pro vývojáře (F12). Každý citát je zabalen v prvku <div class=\"quote\">, uvnitř kterého najdeme <span class=\"text\"> a <small class=\"author\">. Pomocí řetězení lokátorů načteme první citát.",
+        concepts: [
+          "page.locator('.quote').first",
+          "řetězení lokátorů",
+          "CSS selektory (.text, .author)",
+          "locator.inner_text()"
+        ],
+        diagramCaption: "DOM struktura karty citátu na quotes.toscrape.com a zanořené vyhledávání lokátory.",
+        diagramSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="210" rx="8" fill="#08101a"/>
+          <rect x="24" y="18" width="392" height="174" rx="10" fill="#132438" stroke="#38bdf8" stroke-width="2"/>
+          <text x="38" y="40" fill="#7dd3fc" font-family="monospace" font-size="11.5" font-weight="bold">&lt;div class="quote"&gt;   &lt;-- page.locator(".quote").first</text>
+          <rect x="44" y="54" width="352" height="44" rx="7" fill="#0d1927" stroke="#2dd4bf"/>
+          <text x="56" y="72" fill="#5eead4" font-family="monospace" font-size="11">&lt;span class="text"&gt;   &lt;-- prvni_citat.locator(".text")</text>
+          <text x="56" y="89" fill="#e2e8f0" font-family="sans-serif" font-size="10.5">“The world as we have created it is a process of our thinking...”</text>
+          <rect x="44" y="108" width="352" height="38" rx="7" fill="#0d1927" stroke="#f59e0b"/>
+          <text x="56" y="125" fill="#fbbf24" font-family="monospace" font-size="11">&lt;small class="author"&gt; &lt;-- prvni_citat.locator(".author")</text>
+          <text x="56" y="140" fill="#e2e8f0" font-family="sans-serif" font-size="10.5">Albert Einstein</text>
+          <text x="44" y="174" fill="#94a3b8" font-family="monospace" font-size="10.5">Metoda .inner_text() vrátí čistý viditelný text bez HTML značek.</text>
+        </svg>`,
+        refs: [
+          { label: "Locators (průvodce)", url: "https://playwright.dev/python/docs/locators" },
+          { label: "Locator.inner_text", url: "https://playwright.dev/python/docs/api/class-locator#locator-inner-text" },
+          { label: "Locator.first", url: "https://playwright.dev/python/docs/api/class-locator#locator-first" }
+        ],
+        tip:
+          "Lokátor v Playwrightu je 'líný' (lazy) – sám o sobě prvek nehledá v okamžiku vytvoření, ale až ve chvíli, kdy na něm zavoláte akci nebo čtení (např. inner_text()).",
+        annotations: [
+          {
+            id: "pw2-first-locator",
+            startLine: 11,
+            endLine: 18,
+            title: "Výběr prvního prvku (.first), zanořené lokátory a čtení textu",
+            snippet: `prvni_citat = page.locator(".quote").first\ntext = prvni_citat.locator(".text").inner_text()\nautor = prvni_citat.locator(".author").inner_text()\n\nprint("Citát:", text)\nprint("Autor:", autor)`,
+            explanation:
+              "Selektor <code>.quote</code> odpovídá všem 10 citátům na stránce. Vlastnost <code>.first</code> zúží výběr na první z nich. Z něj pak odvodíme relativní lokátory <code>.text</code> a <code>.author</code> a metodou <code>inner_text()</code> přečteme jejich viditelný text.",
+            warning:
+              "Playwright uplatňuje tzv. <em>strict mode</em>: pokud lokátor odpovídá více prvkům na stránce a vy na něm rovnou zavoláte <code>inner_text()</code> bez <code>.first</code> nebo <code>.nth()</code>, vyhodí chybu nejednoznačnosti.",
+            refLabel: "Locators (průvodce)",
+            refUrl: "https://playwright.dev/python/docs/locators"
+          }
+        ],
+        code: `from playwright.sync_api import sync_playwright
+
+
+def main() -> None:
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=False)
+        page = browser.new_page()
+        page.goto("https://quotes.toscrape.com")
+
+        # Vybereme první kartu citátu a z ní přečteme vnořený text a autora.
+        prvni_citat = page.locator(".quote").first
+        text = prvni_citat.locator(".text").inner_text()
+        autor = prvni_citat.locator(".author").inner_text()
+
+        print("Citát:", text)
+        print("Autor:", autor)
+
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()`
+      },
+      {
+        num: 3,
+        fileName: "scraper.py",
+        shortTitle: "Iterace přes všechny citáty a tagy",
+        kicker: "FÁZE 3 · HROMADNÉ ZPRACOVÁNÍ PRVKŮ",
+        title: "Načtení všech citátů na stránce (.all()) a extrakce seznamu tagů",
+        summary:
+          "Místo jediného citátu projdeme všechny prvky .quote na aktuální stránce pomocí metody .all() a cyklu for. U každého citátu navíc načteme všechny štítky (.tag) do Python seznamu pomocí generátorové notace (list comprehension).",
+        concepts: [
+          "locator('.quote').all()",
+          "cyklus for karta in karty",
+          "list comprehension",
+          "extrakce tagů (.tag)"
+        ],
+        diagramCaption: "Metoda .all() vrátí seznam lokátorů pro každou kartu citátu; uvnitř každé karty načteme seznam tagů.",
+        diagramSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="210" rx="8" fill="#08101a"/>
+          <rect x="20" y="24" width="160" height="162" rx="10" fill="#15263a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="100" y="46" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="11" font-weight="bold">locator(".quote").all()</text>
+          <rect x="34" y="60" width="132" height="30" rx="6" fill="#0d1927" stroke="#315376"/>
+          <text x="100" y="79" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10.5">karta[0] (Citát #1)</text>
+          <rect x="34" y="98" width="132" height="30" rx="6" fill="#0d1927" stroke="#315376"/>
+          <text x="100" y="117" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10.5">karta[1] (Citát #2)</text>
+          <rect x="34" y="136" width="132" height="30" rx="6" fill="#0d1927" stroke="#315376"/>
+          <text x="100" y="155" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10.5">... karta[9] (#10)</text>
+          <line x1="180" y1="105" x2="218" y2="105" stroke="#2dd4bf" stroke-width="2"/>
+          <polygon points="218,101 226,105 218,109" fill="#2dd4bf"/>
+          <rect x="228" y="24" width="192" height="162" rx="10" fill="#102033" stroke="#2dd4bf" stroke-width="2"/>
+          <text x="324" y="46" text-anchor="middle" fill="#5eead4" font-family="monospace" font-size="11" font-weight="bold">Uvnitř jedné karty</text>
+          <text x="242" y="74" fill="#e2e8f0" font-family="monospace" font-size="10.5">text  = karta.locator(".text")</text>
+          <text x="242" y="96" fill="#e2e8f0" font-family="monospace" font-size="10.5">autor = karta.locator(".author")</text>
+          <text x="242" y="122" fill="#fbbf24" font-family="monospace" font-size="10.5">tagy  = [t.inner_text()</text>
+          <text x="242" y="138" fill="#fbbf24" font-family="monospace" font-size="10.5">  for t in karta.locator(".tag").all()]</text>
+          <text x="242" y="166" fill="#6ee7b7" font-family="monospace" font-size="10">-> ["change", "deep-thoughts", ...]</text>
+        </svg>`,
+        refs: [
+          { label: "Locator.all", url: "https://playwright.dev/python/docs/api/class-locator#locator-all" },
+          { label: "Locators (seznamy prvků)", url: "https://playwright.dev/python/docs/locators#lists" }
+        ],
+        tip:
+          "Každý citát může mít jiný počet tagů (někdy 0, jindy 4). Použití karta.locator('.tag').all() elegantně vrátí prázdný seznam [], pokud citát žádné tagy nemá.",
+        annotations: [
+          {
+            id: "pw3-all-loop",
+            startLine: 11,
+            endLine: 21,
+            title: "Iterace přes všechny citáty (.all()) a sběr tagů v cyklu for",
+            snippet: `karty = page.locator(".quote").all()\nprint(f"Nalezeno citátů na stránce: {len(karty)}\\n")\n\nfor karta in karty:\n    text = karta.locator(".text").inner_text()\n    autor = karta.locator(".author").inner_text()\n    tagy = [tag.inner_text() for tag in karta.locator(".tag").all()]\n\n    print(f"{autor}: {text}")\n    print("  Tagy:", ", ".join(tagy))`,
+            explanation:
+              "Metoda <code>.all()</code> vrátí Python <code>list</code> lokátorů, z nichž každý ukazuje na konkrétní kartu citátu. Uvnitř smyčky <code>for</code> pak zanořeným lokátorem <code>karta.locator(\".tag\").all()</code> získáme všechny odkazy se třídou <code>.tag</code> a převedeme je na seznam řetězců.",
+            warning:
+              "Metoda <code>.all()</code> nečeká na objevení prvků – vrací okamžitý snímek prvků na stránce. V Fázi 2/3 to nevadí, protože <code>page.goto()</code> už stránku načetlo.",
+            refLabel: "Locator.all",
+            refUrl: "https://playwright.dev/python/docs/api/class-locator#locator-all"
+          }
+        ],
+        code: `from playwright.sync_api import sync_playwright
+
+
+def main() -> None:
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=False)
+        page = browser.new_page()
+        page.goto("https://quotes.toscrape.com")
+
+        # Metoda .all() vrátí seznam lokátorů pro všechny citáty na stránce.
+        karty = page.locator(".quote").all()
+        print(f"Nalezeno citátů na stránce: {len(karty)}\\n")
+
+        for karta in karty:
+            text = karta.locator(".text").inner_text()
+            autor = karta.locator(".author").inner_text()
+            tagy = [tag.inner_text() for tag in karta.locator(".tag").all()]
+
+            print(f"{autor}: {text}")
+            print("  Tagy:", ", ".join(tagy))
+
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()`
+      },
+      {
+        num: 4,
+        fileName: "scraper.py",
+        shortTitle: "Strukturování dat pomocí @dataclass",
+        kicker: "FÁZE 4 · DATOVÝ MODEL V PYTHONU",
+        title: "Strukturování stažených dat pomocí datové třídy @dataclass (Citat)",
+        summary:
+          "Získaná data přestaneme jen vypisovat do konzole a uložíme je do čistých typovaných objektů. Pomocí dekorátoru @dataclass definujeme třídu Citat se jménem autora, textem citátu a seznamem tagů (list[str]) a instance shromáždíme do seznamu citaty: list[Citat].",
+        concepts: [
+          "from dataclasses import dataclass",
+          "@dataclass class Citat",
+          "typové anotace str, list[str]",
+          "seznam instancí list[Citat]"
+        ],
+        diagramCaption: "Oddělení sběru dat (Playwright) od datové reprezentace v paměti (instance Citat).",
+        diagramSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="210" rx="8" fill="#08101a"/>
+          <rect x="22" y="28" width="186" height="154" rx="10" fill="#15263a" stroke="#f472b6" stroke-width="2"/>
+          <text x="115" y="50" text-anchor="middle" fill="#f472b6" font-family="monospace" font-size="11.5" font-weight="bold">@dataclass</text>
+          <text x="115" y="68" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">class Citat</text>
+          <line x1="22" y1="78" x2="208" y2="78" stroke="#243b55"/>
+          <text x="36" y="100" fill="#e2e8f0" font-family="monospace" font-size="11">autor: str</text>
+          <text x="36" y="121" fill="#e2e8f0" font-family="monospace" font-size="11">text: str</text>
+          <text x="36" y="142" fill="#6ee7b7" font-family="monospace" font-size="11">tagy: list[str]</text>
+          <text x="36" y="168" fill="#94a3b8" font-family="sans-serif" font-size="10">Automatický __init__ a __repr__</text>
+          <line x1="208" y1="105" x2="244" y2="105" stroke="#2dd4bf" stroke-width="2"/>
+          <polygon points="244,101 252,105 244,109" fill="#2dd4bf"/>
+          <rect x="254" y="28" width="166" height="154" rx="10" fill="#102033" stroke="#2dd4bf" stroke-width="2"/>
+          <text x="337" y="50" text-anchor="middle" fill="#5eead4" font-family="monospace" font-size="11.5" font-weight="bold">citaty: list[Citat]</text>
+          <rect x="268" y="64" width="138" height="32" rx="6" fill="#0d1927" stroke="#315376"/>
+          <text x="337" y="84" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">Citat("A. Einstein", ...)</text>
+          <rect x="268" y="104" width="138" height="32" rx="6" fill="#0d1927" stroke="#315376"/>
+          <text x="337" y="124" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">Citat("J. K. Rowling", ...)</text>
+          <text x="337" y="162" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="10">Připraveno pro export!</text>
+        </svg>`,
+        refs: [
+          { label: "Python dataclasses (docs)", url: "https://docs.python.org/3/library/dataclasses.html" },
+          { label: "Locator.inner_text", url: "https://playwright.dev/python/docs/api/class-locator#locator-inner-text" }
+        ],
+        tip:
+          "Datová třída @dataclass je mnohem bezpečnější než obyčejný slovník dict – editor kódu kontroluje názvy atributů (např. citat.autor) a zabrání překlepům v klíčích.",
+        annotations: [
+          {
+            id: "pw4-dataclass",
+            startLine: 1,
+            endLine: 11,
+            title: "Definice datové třídy @dataclass class Citat",
+            snippet: `from dataclasses import dataclass\nfrom playwright.sync_api import sync_playwright\n\n\n@dataclass\nclass Citat:\n    autor: str\n    text: str\n    tagy: list[str]`,
+            explanation:
+              "Dekorátor <code>@dataclass</code> ze standardní knihovny Pythonu automaticky vygeneruje konstruktor <code>__init__</code>, čitelný textový výpis <code>__repr__</code> i porovnávání objektů na základě uvedených typovaných atributů.",
+            warning:
+              "Zápis typů kolekcí jako <code>list[str]</code> funguje od Pythonu 3.9 výše (ve starších verzích se používalo <code>from typing import List</code>).",
+            refLabel: "Python dataclasses (docs)",
+            refUrl: "https://docs.python.org/3/library/dataclasses.html"
+          },
+          {
+            id: "pw4-collect-instances",
+            startLine: 15,
+            endLine: 33,
+            title: "Ukládání instancí Citat do typovaného seznamu citaty",
+            snippet: `citaty: list[Citat] = []\n\nfor karta in page.locator(".quote").all():\n    text = karta.locator(".text").inner_text()\n    autor = karta.locator(".author").inner_text()\n    tagy = [tag.inner_text() for tag in karta.locator(".tag").all()]\n    citaty.append(Citat(autor=autor, text=text, tagy=tagy))\n\nprint(f"Uloženo citátů: {len(citaty)}")\nprint("Ukázka prvního záznamu:", citaty[0])`,
+            explanation:
+              "Vytvoříme prázdný seznam <code>citaty: list[Citat] = []</code> a v každé iteraci do něj vložíme novou instanci <code>Citat(...)</code>. Díky tomu máme všechna data pohromadě i po zavření prohlížeče.",
+            warning:
+              "Pojmenované argumenty <code>Citat(autor=autor, text=text, tagy=tagy)</code> zvyšují čitelnost a chrání před záměnou pořadí atributů <code>autor</code> a <code>text</code>.",
+            refLabel: "Python dataclasses (docs)",
+            refUrl: "https://docs.python.org/3/library/dataclasses.html"
+          }
+        ],
+        code: `from dataclasses import dataclass
+from playwright.sync_api import sync_playwright
+
+
+@dataclass
+class Citat:
+    autor: str
+    text: str
+    tagy: list[str]
+
+
+def main() -> None:
+    citaty: list[Citat] = []
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=False)
+        page = browser.new_page()
+        page.goto("https://quotes.toscrape.com")
+
+        for karta in page.locator(".quote").all():
+            text = karta.locator(".text").inner_text()
+            autor = karta.locator(".author").inner_text()
+            tagy = [tag.inner_text() for tag in karta.locator(".tag").all()]
+            citaty.append(Citat(autor=autor, text=text, tagy=tagy))
+
+        browser.close()
+
+    print(f"Uloženo citátů: {len(citaty)}")
+    if citaty:
+        print("Ukázka prvního záznamu:", citaty[0])
+
+
+if __name__ == "__main__":
+    main()`
+      },
+      {
+        num: 5,
+        fileName: "scraper.py",
+        shortTitle: "Kliknutí na další stránku a auto-waiting",
+        kicker: "FÁZE 5 · INTERAKCE A AUTOMATICKÉ ČEKÁNÍ",
+        title: "Kliknutí na tlačítko další stránky (.click()) a režim headless=True",
+        summary:
+          "Vyzkoušíme přechod na druhou stránku citátů kliknutím na odkaz li.next a pomocí .click(). Vysvětlíme si klíčovou vlastnost Playwrightu – auto-waiting (automatické čekání na viditelnost, stabilitu a klikatelnost prvku bez nutnosti time.sleep) a přepneme prohlížeč do rychlého režimu headless=True.",
+        concepts: [
+          "locator('li.next a').click()",
+          "Auto-waiting (actionability)",
+          "headless=True",
+          "pomocná funkce nacti_citaty_ze_stranky()"
+        ],
+        diagramCaption: "Před každým .click() Playwright automaticky ověří 5 podmínek připravenosti prvku (actionability).",
+        diagramSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="210" rx="8" fill="#08101a"/>
+          <rect x="20" y="24" width="142" height="162" rx="10" fill="#15263a" stroke="#f59e0b" stroke-width="2"/>
+          <text x="91" y="50" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold">li.next a</text>
+          <rect x="44" y="68" width="94" height="32" rx="16" fill="#0d9488"/>
+          <text x="91" y="88" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="11" font-weight="bold">Next -&gt;</text>
+          <text x="91" y="128" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="10">.click()</text>
+          <text x="91" y="148" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="9.5">Spustí navigaci</text>
+          <text x="91" y="163" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="9.5">na /page/2/</text>
+          <line x1="162" y1="105" x2="196" y2="105" stroke="#2dd4bf" stroke-width="2"/>
+          <polygon points="196,101 204,105 196,109" fill="#2dd4bf"/>
+          <rect x="206" y="24" width="214" height="162" rx="10" fill="#102033" stroke="#2dd4bf" stroke-width="2"/>
+          <text x="313" y="46" text-anchor="middle" fill="#5eead4" font-family="monospace" font-size="11" font-weight="bold">Auto-waiting v Playwrightu</text>
+          <text x="220" y="72" fill="#6ee7b7" font-family="monospace" font-size="10.5">✓ 1. Prvek existuje v DOM</text>
+          <text x="220" y="92" fill="#6ee7b7" font-family="monospace" font-size="10.5">✓ 2. Je viditelný (Visible)</text>
+          <text x="220" y="112" fill="#6ee7b7" font-family="monospace" font-size="10.5">✓ 3. Dokončil animaci (Stable)</text>
+          <text x="220" y="132" fill="#6ee7b7" font-family="monospace" font-size="10.5">✓ 4. Není překrytý jiným prvkem</text>
+          <text x="220" y="152" fill="#6ee7b7" font-family="monospace" font-size="10.5">✓ 5. Je aktivní (Enabled)</text>
+          <text x="220" y="174" fill="#94a3b8" font-family="sans-serif" font-size="9.5">Není potřeba křehké time.sleep()!</text>
+        </svg>`,
+        refs: [
+          { label: "Actionability & Auto-waiting", url: "https://playwright.dev/python/docs/actionability" },
+          { label: "Locator.click", url: "https://playwright.dev/python/docs/api/class-locator#locator-click" },
+          { label: "Page.url", url: "https://playwright.dev/python/docs/api/class-page#page-url" }
+        ],
+        tip:
+          "Vysvětlete studentům, proč se v Playwrightu vyhýbáme time.sleep(3): statická pauza buď zbytečně zdržuje, nebo na pomalejším připojení nestačí. Auto-waiting čeká přesně tak dlouho, jak je třeba.",
+        annotations: [
+          {
+            id: "pw5-extract-fn",
+            startLine: 1,
+            endLine: 22,
+            title: "Vyčlenění extrakce jedné stránky do funkce nacti_citaty_ze_stranky()",
+            snippet: `from dataclasses import dataclass\nfrom playwright.sync_api import Page, sync_playwright\n...\ndef nacti_citaty_ze_stranky(page: Page) -> list[Citat]:\n    vysledek: list[Citat] = []\n    for karta in page.locator(".quote").all():\n        text = karta.locator(".text").inner_text()\n        autor = karta.locator(".author").inner_text()\n        tagy = [tag.inner_text() for tag in karta.locator(".tag").all()]\n        vysledek.append(Citat(autor=autor, text=text, tagy=tagy))\n    return vysledek`,
+            explanation:
+              "Abychom stejnou smyčku nepsali dvakrát (pro 1. i 2. stránku), vyčlenili jsme ji do samostatné funkce s typem parametru <code>page: Page</code>. Tím si zároveň připravujeme půdu pro smyčku přes všechny stránky.",
+            warning:
+              "Typ <code>Page</code> importujeme přímo z <code>playwright.sync_api</code>, aby editor rozuměl všem metodám objektu stránky.",
+            refLabel: "Page (API)",
+            refUrl: "https://playwright.dev/python/docs/api/class-page"
+          },
+          {
+            id: "pw5-click-headless",
+            startLine: 28,
+            endLine: 39,
+            title: "Přechod na headless=True a kliknutí na li.next a",
+            snippet: `browser = p.chromium.launch(headless=True)\npage = browser.new_page()\npage.goto("https://quotes.toscrape.com")\n\ncitaty.extend(nacti_citaty_ze_stranky(page))\n\n# Klikneme na odkaz "Next ->" a načteme i druhou stránku.\npage.locator("li.next a").click()\ncitaty.extend(nacti_citaty_ze_stranky(page))\nprint("Aktuální URL po kliknutí:", page.url)`,
+            explanation:
+              "Přepnutím na <code>headless=True</code> běží prohlížeč rychle na pozadí. Příkaz <code>page.locator(\"li.next a\").click()</code> vyhledá odkaz další stránky, počká na jeho připravenost i dokončení navigace na <code>/page/2/</code> a metoda <code>extend()</code> připojí dalších 10 citátů.",
+            warning:
+              "Pozor na rozdíl mezi <code>citaty.append(...)</code> (vložil by vnořený seznam) a <code>citaty.extend(...)</code> (připojí jednotlivé prvky seznamu).",
+            refLabel: "Actionability & Auto-waiting",
+            refUrl: "https://playwright.dev/python/docs/actionability"
+          }
+        ],
+        code: `from dataclasses import dataclass
+from playwright.sync_api import Page, sync_playwright
+
+
+@dataclass
+class Citat:
+    autor: str
+    text: str
+    tagy: list[str]
+
+
+def nacti_citaty_ze_stranky(page: Page) -> list[Citat]:
+    vysledek: list[Citat] = []
+    for karta in page.locator(".quote").all():
+        text = karta.locator(".text").inner_text()
+        autor = karta.locator(".author").inner_text()
+        tagy = [tag.inner_text() for tag in karta.locator(".tag").all()]
+        vysledek.append(Citat(autor=autor, text=text, tagy=tagy))
+    return vysledek
+
+
+def main() -> None:
+    citaty: list[Citat] = []
+
+    with sync_playwright() as p:
+        # V režimu headless=True běží prohlížeč rychle na pozadí bez okna.
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.goto("https://quotes.toscrape.com")
+
+        citaty.extend(nacti_citaty_ze_stranky(page))
+
+        # Playwright před kliknutím automaticky ověří viditelnost i připravenost odkazu.
+        page.locator("li.next a").click()
+        citaty.extend(nacti_citaty_ze_stranky(page))
+        print("Aktuální URL po kliknutí:", page.url)
+
+        browser.close()
+
+    print(f"Celkem staženo citátů ze 2 stránek: {len(citaty)}")
+
+
+if __name__ == "__main__":
+    main()`
+      },
+      {
+        num: 6,
+        fileName: "scraper.py",
+        shortTitle: "Procházení více stránek ve smyčce while",
+        kicker: "FÁZE 6 · STRÁNKOVÁNÍ (PAGINATION)",
+        title: "Automatické procházení více stránek ve smyčce while s ochranným limitem",
+        summary:
+          "Na poslední (10.) stránce webu quotes.toscrape.com tlačítko Next zmizí. Pomocí lokátoru dalsi_tlacitko = page.locator('li.next a') a kontroly dalsi_tlacitko.count() > 0 and dalsi_tlacitko.is_visible() projdeme ve smyčce while všechny stránky, ale zároveň přidáme bezpečnostní pojistku max_stranek.",
+        concepts: [
+          "smyčka while",
+          "locator.count() > 0",
+          "locator.is_visible()",
+          "pojistka max_stranek"
+        ],
+        diagramCaption: "Vývojový diagram stránkování: po zpracování stránky ověříme existenci tlačítka Next a limit stránek.",
+        diagramSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="210" rx="8" fill="#08101a"/>
+          <rect x="20" y="24" width="144" height="54" rx="8" fill="#15263a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="92" y="47" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="10.5" font-weight="bold">1. Načti citáty</text>
+          <text x="92" y="64" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="9.5">citaty.extend(...)</text>
+          <line x1="164" y1="51" x2="196" y2="51" stroke="#2dd4bf" stroke-width="2"/>
+          <polygon points="196,47 204,51 196,55" fill="#2dd4bf"/>
+          <rect x="206" y="18" width="214" height="66" rx="8" fill="#102033" stroke="#f59e0b" stroke-width="2"/>
+          <text x="313" y="40" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="10.5" font-weight="bold">2. Existuje Next &amp; stranka &lt; max?</text>
+          <text x="313" y="57" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="9.5">count() &gt; 0 and is_visible()</text>
+          <text x="313" y="73" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9.5">stranka &lt; max_stranek</text>
+          <line x1="313" y1="84" x2="313" y2="122" stroke="#6ee7b7" stroke-width="2"/>
+          <polygon points="309,122 313,130 317,122" fill="#6ee7b7"/>
+          <text x="334" y="108" fill="#6ee7b7" font-family="monospace" font-size="10" font-weight="bold">ANO</text>
+          <rect x="206" y="132" width="214" height="54" rx="8" fill="#15263a" stroke="#2dd4bf" stroke-width="2"/>
+          <text x="313" y="154" text-anchor="middle" fill="#5eead4" font-family="monospace" font-size="10.5" font-weight="bold">3. dalsi_tlacitko.click()</text>
+          <text x="313" y="171" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="9.5">stranka += 1 (zpět na krok 1)</text>
+          <path d="M 206 159 L 92 159 L 92 82" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <polygon points="88,84 92,76 96,84" fill="#38bdf8"/>
+          <text x="46" y="124" fill="#f87171" font-family="monospace" font-size="10" font-weight="bold">NE -> break</text>
+        </svg>`,
+        refs: [
+          { label: "Locator.count", url: "https://playwright.dev/python/docs/api/class-locator#locator-count" },
+          { label: "Locator.is_visible", url: "https://playwright.dev/python/docs/api/class-locator#locator-is-visible" }
+        ],
+        tip:
+          "Vždy při vývoji stránkování zavádějte ochranný strop max_stranek (např. 10). Kdyby měl cílový web 50 000 stránek nebo zacyklené stránkování, scraper se včas zastaví.",
+        annotations: [
+          {
+            id: "pw6-pagination-loop",
+            startLine: 23,
+            endLine: 45,
+            title: "Smyčka while s kontrolou count(), is_visible() a limitem max_stranek",
+            snippet: `def stahni_vsechny_citaty(max_stranek: int = 10) -> list[Citat]:\n    ...\n    stranka = 1\n    while True:\n        print(f"Stahuji stránku {stranka}...")\n        citaty.extend(nacti_citaty_ze_stranky(page))\n\n        dalsi_tlacitko = page.locator("li.next a")\n        if stranka >= max_stranek or dalsi_tlacitko.count() == 0 or not dalsi_tlacitko.is_visible():\n            break\n\n        dalsi_tlacitko.click()\n        stranka += 1`,
+            explanation:
+              "Samostatná funkce <code>stahni_vsechny_citaty(max_stranek=10)</code> prochází stránky tak dlouho, dokud nenarazí na konec webu nebo nastavený limit. Na poslední 10. stránce vrátí <code>dalsi_tlacitko.count()</code> hodnotu <code>0</code> a smyčka se čistě ukončí příkazem <code>break</code>.",
+            warning:
+              "Kdybychom zavolali <code>dalsi_tlacitko.click()</code> bez předchozí kontroly <code>count() == 0</code>, Playwright by na poslední stránce 30 sekund čekal na objevení tlačítka a poté vyhodil výjimku <code>TimeoutError</code>.",
+            refLabel: "Locator.count",
+            refUrl: "https://playwright.dev/python/docs/api/class-locator#locator-count"
+          }
+        ],
+        code: `from dataclasses import dataclass
+from playwright.sync_api import Page, sync_playwright
+
+
+@dataclass
+class Citat:
+    autor: str
+    text: str
+    tagy: list[str]
+
+
+def nacti_citaty_ze_stranky(page: Page) -> list[Citat]:
+    vysledek: list[Citat] = []
+    for karta in page.locator(".quote").all():
+        text = karta.locator(".text").inner_text()
+        autor = karta.locator(".author").inner_text()
+        tagy = [tag.inner_text() for tag in karta.locator(".tag").all()]
+        vysledek.append(Citat(autor=autor, text=text, tagy=tagy))
+    return vysledek
+
+
+def stahni_vsechny_citaty(max_stranek: int = 10) -> list[Citat]:
+    citaty: list[Citat] = []
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.goto("https://quotes.toscrape.com")
+
+        stranka = 1
+        while True:
+            print(f"Stahuji stránku {stranka}...")
+            citaty.extend(nacti_citaty_ze_stranky(page))
+
+            dalsi_tlacitko = page.locator("li.next a")
+            # Ukončíme smyčku při dosažení limitu nebo když tlačítko Next už neexistuje.
+            if stranka >= max_stranek or dalsi_tlacitko.count() == 0 or not dalsi_tlacitko.is_visible():
+                break
+
+            dalsi_tlacitko.click()
+            stranka += 1
+
+        browser.close()
+
+    return citaty
+
+
+def main() -> None:
+    citaty = stahni_vsechny_citaty(max_stranek=10)
+    print(f"Celkem staženo citátů: {len(citaty)}")
+
+
+if __name__ == "__main__":
+    main()`
+      },
+      {
+        num: 7,
+        fileName: "scraper.py",
+        shortTitle: "Ošetření chyb, timeout a slušný scraper",
+        kicker: "FÁZE 7 · ROBUSTNOST A ETIKA WEB SCRAPINGU",
+        title: "Ošetření výjimek (try/except), časové limity, User-Agent a zdvořilá pauza",
+        summary:
+          "V reálném provozu může vypadnout síť nebo se stránka načítat příliš dlouho. Nastavíme výchozí timeout (10 s), vytvoříme izolovaný kontext prohlížeče s vlastním User-Agentem, ošetříme chyby pomocí try...except...finally a mezi stránkami zařadíme zdvořilou pauzu 500 ms.",
+        concepts: [
+          "PlaywrightTimeoutError",
+          "try ... except ... finally",
+          "browser.new_context(user_agent=...)",
+          "page.set_default_timeout(10000)",
+          "page.wait_for_timeout(500)"
+        ],
+        diagramCaption: "Ochranné vrstvy robustního scraperu: BrowserContext -> Timeout -> try/except/finally -> pauza.",
+        diagramSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="210" rx="8" fill="#08101a"/>
+          <rect x="20" y="18" width="400" height="174" rx="10" fill="#132438" stroke="#38bdf8" stroke-width="2"/>
+          <text x="34" y="39" fill="#7dd3fc" font-family="monospace" font-size="11" font-weight="bold">browser.new_context(user_agent="SkolniScraper/1.0 ...")</text>
+          <rect x="34" y="50" width="372" height="128" rx="8" fill="#0d1927" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="48" y="70" fill="#fbbf24" font-family="monospace" font-size="10.5" font-weight="bold">try:  (set_default_timeout = 10 000 ms)</text>
+          <text x="62" y="90" fill="#e2e8f0" font-family="monospace" font-size="10">page.goto(...) + smyčka + wait_for_timeout(500)</text>
+          <text x="48" y="114" fill="#f87171" font-family="monospace" font-size="10.5" font-weight="bold">except PlaywrightTimeoutError:</text>
+          <text x="62" y="132" fill="#fecaca" font-family="monospace" font-size="10">zachytí výpadek sítě a vrátí dosud stažená data</text>
+          <text x="48" y="154" fill="#6ee7b7" font-family="monospace" font-size="10.5" font-weight="bold">finally:</text>
+          <text x="62" y="170" fill="#a7f3d0" font-family="monospace" font-size="10">context.close() &amp; browser.close() (vždy uklidí!)</text>
+        </svg>`,
+        refs: [
+          { label: "BrowserContext", url: "https://playwright.dev/python/docs/api/class-browsercontext" },
+          { label: "Page.set_default_timeout", url: "https://playwright.dev/python/docs/api/class-page#page-set-default-timeout" },
+          { label: "Timeouts v Playwrightu", url: "https://playwright.dev/python/docs/test-timeouts" }
+        ],
+        tip:
+          "Etika scrapování: před sběrem dat vždy zkontrolujte soubor /robots.txt a podmínky webu, nepřetěžujte server rychlými požadavky a nesbírejte osobní ani chráněné údaje.",
+        annotations: [
+          {
+            id: "pw7-import-timeout",
+            startLine: 2,
+            endLine: 3,
+            title: "Import výjimky PlaywrightTimeoutError (PlaywrightError)",
+            snippet: `from playwright.sync_api import Page, TimeoutError as PlaywrightTimeoutError, sync_playwright`,
+            explanation:
+              "Playwright definuje vlastní třídu <code>TimeoutError</code>. Přejmenujeme ji při importu na <code>PlaywrightTimeoutError</code>, aby se nepletla se zabudovanou výjimkou <code>TimeoutError</code> v Pythonu.",
+            warning:
+              "Odchytávání konkrétní výjimky <code>PlaywrightTimeoutError</code> je mnohem čistší než obecné <code>except Exception:</code>, které by mohlo skrýt i programátorskou chybu.",
+            refLabel: "Timeouts v Playwrightu",
+            refUrl: "https://playwright.dev/python/docs/test-timeouts"
+          },
+          {
+            id: "pw7-context-ua",
+            startLine: 28,
+            endLine: 36,
+            title: "Izolovaný BrowserContext s vlastním User-Agentem a timeoutem 10 s",
+            snippet: `context = browser.new_context(\n    user_agent="SkolniScraper/1.0 (+vyukovy-projekt-python)"\n)\npage = context.new_page()\npage.set_default_timeout(10_000)`,
+            explanation:
+              "<code>BrowserContext</code> funguje jako samostatný anonymní profil prohlížeče (vlastní cookies a hlavičky). Nastavení srozumitelného <code>user_agent</code> dává správci webu vědět, že jde o výukový skript, a <code>set_default_timeout(10_000)</code> zkrátí čekání při chybě z 30 s na 10 s.",
+            warning:
+              "Časové limity v Playwrightu se vždy zadávají v milisekundách (<code>10_000</code> ms = 10 sekund).",
+            refLabel: "BrowserContext",
+            refUrl: "https://playwright.dev/python/docs/api/class-browsercontext"
+          },
+          {
+            id: "pw7-try-finally-polite",
+            startLine: 38,
+            endLine: 60,
+            title: "Blok try...except...finally a zdvořilá pauza mezi stránkami",
+            snippet: `try:\n    page.goto("https://quotes.toscrape.com", wait_until="domcontentloaded")\n    ...\n    page.wait_for_timeout(500)\n    dalsi_tlacitko.click()\n    stranka += 1\nexcept PlaywrightTimeoutError as chyba:\n    print(f"Vypršel časový limit při načítání stránky {stranka}: {chyba}")\nfinally:\n    context.close()\n    browser.close()`,
+            explanation:
+              "Větev <code>finally</code> zaručí, že se prohlížeč zavře i tehdy, když uprostřed stahování spadne připojení. Krátká pauza <code>page.wait_for_timeout(500)</code> (0,5 s) před dalším kliknutím šetří server cílového webu.",
+            warning:
+              "Volba <code>wait_until=\"domcontentloaded\"</code> v <code>page.goto()</code> nečeká na pomalé externí obrázky či reklamy, ale jen na sestavení DOM stromu.",
+            refLabel: "Page.set_default_timeout",
+            refUrl: "https://playwright.dev/python/docs/api/class-page#page-set-default-timeout"
+          }
+        ],
+        code: `from dataclasses import dataclass
+from playwright.sync_api import Page, TimeoutError as PlaywrightTimeoutError, sync_playwright
+
+
+@dataclass
+class Citat:
+    autor: str
+    text: str
+    tagy: list[str]
+
+
+def nacti_citaty_ze_stranky(page: Page) -> list[Citat]:
+    vysledek: list[Citat] = []
+    for karta in page.locator(".quote").all():
+        text = karta.locator(".text").inner_text()
+        autor = karta.locator(".author").inner_text()
+        tagy = [tag.inner_text() for tag in karta.locator(".tag").all()]
+        vysledek.append(Citat(autor=autor, text=text, tagy=tagy))
+    return vysledek
+
+
+def stahni_vsechny_citaty(max_stranek: int = 10) -> list[Citat]:
+    citaty: list[Citat] = []
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        # Vlastní kontext s identifikací skriptu (slušné chování vůči serveru).
+        context = browser.new_context(
+            user_agent="SkolniScraper/1.0 (+vyukovy-projekt-python)"
+        )
+        page = context.new_page()
+        page.set_default_timeout(10_000)
+
+        stranka = 1
+        try:
+            page.goto("https://quotes.toscrape.com", wait_until="domcontentloaded")
+
+            while True:
+                print(f"Stahuji stránku {stranka}...")
+                citaty.extend(nacti_citaty_ze_stranky(page))
+
+                dalsi_tlacitko = page.locator("li.next a")
+                if stranka >= max_stranek or dalsi_tlacitko.count() == 0 or not dalsi_tlacitko.is_visible():
+                    break
+
+                # Zdvořilá pauza 500 ms mezi požadavky, abychom nepřetěžovali web.
+                page.wait_for_timeout(500)
+                dalsi_tlacitko.click()
+                stranka += 1
+
+        except PlaywrightTimeoutError as chyba:
+            print(f"Vypršel časový limit na stránce {stranka}: {chyba}")
+        finally:
+            # Blok finally zajistí uvolnění prohlížeče i při vzniku výjimky.
+            context.close()
+            browser.close()
+
+    return citaty
+
+
+def main() -> None:
+    citaty = stahni_vsechny_citaty(max_stranek=10)
+    print(f"Celkem staženo citátů: {len(citaty)}")
+
+
+if __name__ == "__main__":
+    main()`
+      },
+      {
+        num: 8,
+        fileName: "scraper.py -> citaty.json & citaty.csv",
+        shortTitle: "Export dat do formátů JSON a CSV",
+        kicker: "FÁZE 8 · ULOŽENÍ VÝSLEDKŮ DO SOUBORŮ",
+        title: "Export získaných citátů do strukturovaného JSON a tabulkového CSV",
+        summary:
+          "V závěrečné fázi uložíme seznam instancí Citat do dvou nejpoužívanějších datových formátů: citaty.json (pomocí dataclasses.asdict a json.dump) a citaty.csv (pomocí modulu csv a sloučení tagů středníkem). Oba soubory zapíšeme v kódování UTF-8.",
+        concepts: [
+          "json.dump(..., ensure_ascii=False)",
+          "dataclasses.asdict()",
+          "csv.writer / newline=''",
+          "encoding='utf-8'"
+        ],
+        diagramCaption: "Závěrečný datový tok: seznam list[Citat] se serializuje do citaty.json i citaty.csv.",
+        diagramSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="440" height="210" rx="8" fill="#08101a"/>
+          <rect x="20" y="64" width="136" height="82" rx="10" fill="#15263a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="88" y="96" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="11.5" font-weight="bold">list[Citat]</text>
+          <text x="88" y="116" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="10">100 objektů</text>
+          <text x="88" y="133" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9.5">v paměti Pythonu</text>
+          <line x1="156" y1="88" x2="216" y2="54" stroke="#2dd4bf" stroke-width="2"/>
+          <polygon points="214,50 223,50 218,57" fill="#2dd4bf"/>
+          <rect x="226" y="20" width="194" height="74" rx="9" fill="#102033" stroke="#2dd4bf" stroke-width="2"/>
+          <text x="323" y="42" text-anchor="middle" fill="#5eead4" font-family="monospace" font-size="11.5" font-weight="bold">citaty.json</text>
+          <text x="323" y="60" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="9.5">[asdict(c) for c in citaty]</text>
+          <text x="323" y="77" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9.5">ensure_ascii=False, indent=2</text>
+          <line x1="156" y1="122" x2="216" y2="156" stroke="#f59e0b" stroke-width="2"/>
+          <polygon points="218,153 223,160 214,160" fill="#f59e0b"/>
+          <rect x="226" y="116" width="194" height="74" rx="9" fill="#102033" stroke="#f59e0b" stroke-width="2"/>
+          <text x="323" y="138" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="11.5" font-weight="bold">citaty.csv</text>
+          <text x="323" y="156" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="9.5">csv.writer(f, delimiter=";")</text>
+          <text x="323" y="173" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9.5">tagy spojeny přes ", "</text>
+        </svg>`,
+        refs: [
+          { label: "Python json (docs)", url: "https://docs.python.org/3/library/json.html" },
+          { label: "Python csv (docs)", url: "https://docs.python.org/3/library/csv.html" },
+          { label: "dataclasses.asdict", url: "https://docs.python.org/3/library/dataclasses.html#dataclasses.asdict" }
+        ],
+        tip:
+          "V českém prostředí se pro CSV otevírané v Excelu často používá oddělovač středník (delimiter=';') a pro přímé otevření poklikáním ve Windows kódování 'utf-8-sig' (s BOM).",
+        annotations: [
+          {
+            id: "pw8-imports",
+            startLine: 1,
+            endLine: 4,
+            title: "Import standardních modulů csv, json a funkce asdict",
+            snippet: `import csv\nimport json\nfrom dataclasses import asdict, dataclass`,
+            explanation:
+              "Moduly <code>csv</code> a <code>json</code> jsou přímo součástí standardní knihovny Pythonu (není třeba nic instalovat). Funkce <code>asdict()</code> převede instanci datové třídy <code>Citat</code> na běžný slovník <code>dict</code>.",
+            warning:
+              "Knihovna <code>json</code> neumí přímo serializovat vlastní třídy, proto je převod přes <code>asdict(c)</code> nezbytný.",
+            refLabel: "dataclasses.asdict",
+            refUrl: "https://docs.python.org/3/library/dataclasses.html#dataclasses.asdict"
+          },
+          {
+            id: "pw8-export-functions",
+            startLine: 64,
+            endLine: 93,
+            title: "Funkce uloz_do_json(), uloz_do_csv() a spuštění exportu v main()",
+            snippet: `def uloz_do_json(citaty: list[Citat], soubor: str = "citaty.json") -> None:\n    data = [asdict(c) for c in citaty]\n    with open(soubor, "w", encoding="utf-8") as f:\n        json.dump(data, f, ensure_ascii=False, indent=2)\n\n\ndef uloz_do_csv(citaty: list[Citat], soubor: str = "citaty.csv") -> None:\n    with open(soubor, "w", encoding="utf-8", newline="") as f:\n        writer = csv.writer(f, delimiter=";")\n        writer.writerow(["autor", "text", "tagy"])\n        for c in citaty:\n            writer.writerow([c.autor, c.text, ", ".join(c.tagy)])`,
+            explanation:
+              "V <code>uloz_do_json()</code> zajistí <code>ensure_ascii=False</code> čitelné uložení diakritiky a uvozovek bez <code>\\uXXXX</code> sekvencí, zatímco <code>indent=2</code> pěkně odsadí strukturu. V <code>uloz_do_csv()</code> převedeme seznam tagů na řetězec přes <code>\", \".join(c.tagy)</code>.",
+            warning:
+              "Při zápisu CSV souboru v Pythonu vždy uvádějte parametr <code>newline=\"\"</code> ve funkci <code>open()</code>, jinak se ve Windows vloží mezi každý řádek prázdný řádek navíc.",
+            refLabel: "Python csv (docs)",
+            refUrl: "https://docs.python.org/3/library/csv.html"
+          }
+        ],
+        code: `import csv
+import json
+from dataclasses import asdict, dataclass
+from playwright.sync_api import Page, TimeoutError as PlaywrightTimeoutError, sync_playwright
+
+
+@dataclass
+class Citat:
+    autor: str
+    text: str
+    tagy: list[str]
+
+
+def nacti_citaty_ze_stranky(page: Page) -> list[Citat]:
+    vysledek: list[Citat] = []
+    for karta in page.locator(".quote").all():
+        text = karta.locator(".text").inner_text()
+        autor = karta.locator(".author").inner_text()
+        tagy = [tag.inner_text() for tag in karta.locator(".tag").all()]
+        vysledek.append(Citat(autor=autor, text=text, tagy=tagy))
+    return vysledek
+
+
+def stahni_vsechny_citaty(max_stranek: int = 10) -> list[Citat]:
+    citaty: list[Citat] = []
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        context = browser.new_context(
+            user_agent="SkolniScraper/1.0 (+vyukovy-projekt-python)"
+        )
+        page = context.new_page()
+        page.set_default_timeout(10_000)
+
+        stranka = 1
+        try:
+            page.goto("https://quotes.toscrape.com", wait_until="domcontentloaded")
+
+            while True:
+                print(f"Stahuji stránku {stranka}...")
+                citaty.extend(nacti_citaty_ze_stranky(page))
+
+                dalsi_tlacitko = page.locator("li.next a")
+                if stranka >= max_stranek or dalsi_tlacitko.count() == 0 or not dalsi_tlacitko.is_visible():
+                    break
+
+                page.wait_for_timeout(500)
+                dalsi_tlacitko.click()
+                stranka += 1
+
+        except PlaywrightTimeoutError as chyba:
+            print(f"Vypršel časový limit na stránce {stranka}: {chyba}")
+        finally:
+            context.close()
+            browser.close()
+
+    return citaty
+
+
+def uloz_do_json(citaty: list[Citat], soubor: str = "citaty.json") -> None:
+    data = [asdict(c) for c in citaty]
+    with open(soubor, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+def uloz_do_csv(citaty: list[Citat], soubor: str = "citaty.csv") -> None:
+    with open(soubor, "w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, delimiter=";")
+        writer.writerow(["autor", "text", "tagy"])
+        for c in citaty:
+            writer.writerow([c.autor, c.text, ", ".join(c.tagy)])
+
+
+def main() -> None:
+    citaty = stahni_vsechny_citaty(max_stranek=10)
+    uloz_do_json(citaty, "citaty.json")
+    uloz_do_csv(citaty, "citaty.csv")
+    print(f"Hotovo! Uloženo {len(citaty)} citátů do souborů citaty.json a citaty.csv.")
+
+
+if __name__ == "__main__":
+    main()`
+      }
+    ];
+
+    // Výpočet přidaných / změněných řádků oproti předchozí fázi (LCS diff)
+    function computeChangedLineSet(prevCode, currCode) {
+      const currLines = currCode.split("\n");
+      if (!prevCode) {
+        const initialSet = new Set();
+        currLines.forEach((line, idx) => {
+          if (line.trim().length > 0 && !line.trim().startsWith("#")) {
+            initialSet.add(idx);
+          }
+        });
+        return initialSet;
+      }
+      const prevLines = prevCode.split("\n");
+      const n = prevLines.length;
+      const m = currLines.length;
+
+      const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+      for (let i = n - 1; i >= 0; i--) {
+        const pLine = prevLines[i];
+        for (let j = m - 1; j >= 0; j--) {
+          if (pLine === currLines[j]) {
+            dp[i][j] = dp[i + 1][j + 1] + 1;
+          } else {
+            dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+          }
+        }
+      }
+
+      const changed = new Set();
+      let i = 0;
+      let j = 0;
+      while (i < n && j < m) {
+        if (prevLines[i] === currLines[j]) {
+          i++;
+          j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          i++;
+        } else {
+          changed.add(j);
+          j++;
+        }
+      }
+      while (j < m) {
+        changed.add(j);
+        j++;
+      }
+      return changed;
+    }
+
+    // Jednoznačné přiřazení anotace ke každému zvýrazněnému řádku podle rozsahu startLine..endLine (1-based)
+    function resolveAnnotationForLine(phase, lineIndex) {
+      const annotations = phase.annotations || [];
+      if (annotations.length === 0) return null;
+
+      const lineNum1 = lineIndex + 1;
+
+      for (const ann of annotations) {
+        if (lineNum1 >= ann.startLine && lineNum1 <= ann.endLine) {
+          return ann;
+        }
+      }
+
+      let bestAnn = annotations[0];
+      let bestDist = Infinity;
+      for (const ann of annotations) {
+        const dist =
+          lineNum1 < ann.startLine
+            ? ann.startLine - lineNum1
+            : lineNum1 > ann.endLine
+            ? lineNum1 - ann.endLine
+            : 0;
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestAnn = ann;
+        }
+      }
+      return bestAnn;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // Zvýrazňovač syntaxe jazyka Python
+    function highlightPyLine(rawLine) {
+      const tokenRegex =
+        /(#.*$)|(@[a-zA-Z_][a-zA-Z0-9_]*)|([fFrRbB]?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"])*"|'(?:\\.|[^'])*'))|\b(from|import|as|def|class|return|with|for|in|while|True|False|None|if|else|elif|and|or|not|break|continue|try|except|finally)\b|\b(str|int|float|bool|list|dict|Page|Citat|PlaywrightTimeoutError|sync_playwright)\b|\b(\d+(?:_\d+)*)\b/g;
+
+      let result = "";
+      let lastIndex = 0;
+      let match;
+
+      while ((match = tokenRegex.exec(rawLine)) !== null) {
+        if (match.index > lastIndex) {
+          result += escapeHtml(rawLine.slice(lastIndex, match.index));
+        }
+
+        const full = match[0];
+        if (match[1] !== undefined) {
+          result += `<span class="tok-comment">${escapeHtml(full)}</span>`;
+        } else if (match[2] !== undefined) {
+          result += `<span class="tok-decorator">${escapeHtml(full)}</span>`;
+        } else if (match[3] !== undefined) {
+          result += `<span class="tok-string">${escapeHtml(full)}</span>`;
+        } else if (match[4] !== undefined) {
+          result += `<span class="tok-keyword">${escapeHtml(full)}</span>`;
+        } else if (match[5] !== undefined) {
+          result += `<span class="tok-type">${escapeHtml(full)}</span>`;
+        } else if (match[6] !== undefined) {
+          result += `<span class="tok-number">${escapeHtml(full)}</span>`;
+        } else {
+          result += escapeHtml(full);
+        }
+
+        lastIndex = tokenRegex.lastIndex;
+      }
+
+      if (lastIndex < rawLine.length) {
+        result += escapeHtml(rawLine.slice(lastIndex));
+      }
+
+      return result || " ";
+    }
+
+    // Stav aplikace
+    let currentIndex = 0;
+    let currentAnnotationsMap = new Map();
+
+    // Reference na DOM prvky
+    const phaseCounterEl = document.getElementById("phaseCounter");
+    const phaseSelectEl = document.getElementById("phaseSelect");
+    const btnPrevEl = document.getElementById("btnPrev");
+    const btnNextEl = document.getElementById("btnNext");
+    const phaseKickerEl = document.getElementById("phaseKicker");
+    const phaseTitleEl = document.getElementById("phaseTitle");
+    const phaseSummaryEl = document.getElementById("phaseSummary");
+    const phaseDiagramEl = document.getElementById("phaseDiagram");
+    const phaseDiagramCaptionEl = document.getElementById("phaseDiagramCaption");
+    const phaseConceptsEl = document.getElementById("phaseConcepts");
+    const phaseChangesEl = document.getElementById("phaseChanges");
+    const phaseRefsEl = document.getElementById("phaseRefs");
+    const phaseTipEl = document.getElementById("phaseTip");
+    const fileNameEl = document.getElementById("fileName");
+    const codeCardEl = document.getElementById("codeCard");
+    const codeBodyEl = document.getElementById("codeBody");
+    const diffStatsEl = document.getElementById("diffStats");
+    const toggleDiffEl = document.getElementById("toggleDiff");
+    const btnCopyEl = document.getElementById("btnCopy");
+
+    // Modální okno
+    const explainModalEl = document.getElementById("explainModal");
+    const modalKickerEl = document.getElementById("modalKicker");
+    const modalTitleEl = document.getElementById("modalTitle");
+    const modalSnippetEl = document.getElementById("modalSnippet");
+    const modalExplanationEl = document.getElementById("modalExplanation");
+    const modalWarningEl = document.getElementById("modalWarning");
+    const modalRefLinkEl = document.getElementById("modalRefLink");
+    const modalCloseEl = document.getElementById("modalClose");
+    const modalOkBtnEl = document.getElementById("modalOkBtn");
+
+    function populateSelect() {
+      phaseSelectEl.innerHTML = "";
+      PHASES.forEach((phase, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `Fáze ${phase.num} / ${PHASES.length - 1} – ${phase.shortTitle}`;
+        phaseSelectEl.appendChild(opt);
+      });
+    }
+
+    function openAnnotationModal(annotation) {
+      if (!annotation) return;
+      const phase = PHASES[currentIndex];
+      modalKickerEl.textContent = `FÁZE ${phase.num} · ŘÁDKY ${annotation.startLine}–${annotation.endLine} · ${annotation.id}`;
+      modalTitleEl.textContent = annotation.title;
+      modalSnippetEl.textContent = annotation.snippet;
+      modalExplanationEl.innerHTML = annotation.explanation;
+      modalWarningEl.innerHTML = `<strong>Na co si dát pozor:</strong> ${annotation.warning}`;
+      modalRefLinkEl.textContent = `Dokumentace Playwright: ${annotation.refLabel} ↗`;
+      modalRefLinkEl.href = annotation.refUrl;
+
+      explainModalEl.classList.add("open");
+      modalCloseEl.focus();
+    }
+
+    function closeAnnotationModal() {
+      explainModalEl.classList.remove("open");
+    }
+
+    function selectPhase(index) {
+      if (index < 0 || index >= PHASES.length) return;
+      currentIndex = index;
+
+      const phase = PHASES[currentIndex];
+      const prevCode = currentIndex > 0 ? PHASES[currentIndex - 1].code : null;
+      const changedLines = computeChangedLineSet(prevCode, phase.code);
+
+      // Synchronizace horní navigace
+      phaseCounterEl.textContent = `Fáze ${phase.num} / ${PHASES.length - 1}`;
+      phaseSelectEl.value = String(currentIndex);
+      btnPrevEl.disabled = currentIndex === 0;
+      btnNextEl.disabled = currentIndex === PHASES.length - 1;
+      fileNameEl.textContent = phase.fileName;
+
+      // Levý didaktický panel
+      phaseKickerEl.textContent = phase.kicker;
+      phaseTitleEl.textContent = phase.title;
+      phaseSummaryEl.textContent = phase.summary;
+      phaseDiagramEl.innerHTML = phase.diagramSvg;
+      phaseDiagramCaptionEl.textContent = phase.diagramCaption;
+
+      phaseConceptsEl.innerHTML = phase.concepts
+        .map((c) => `<span class="concept-badge">${escapeHtml(c)}</span>`)
+        .join("");
+
+      phaseChangesEl.innerHTML = "";
+      (phase.annotations || []).forEach((ann) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<strong>${escapeHtml(ann.title)}</strong><br>${ann.explanation}<br><span class="change-click-hint">🔍 Řádky ${ann.startLine}–${ann.endLine} · Klikni pro ukázku kódu a tip</span>`;
+        li.addEventListener("click", () => openAnnotationModal(ann));
+        phaseChangesEl.appendChild(li);
+      });
+
+      phaseRefsEl.innerHTML = (phase.refs || [])
+        .map(
+          (ref) =>
+            `<a class="ref-link" href="${escapeHtml(ref.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ref.label)} ↗</a>`
+        )
+        .join("");
+
+      phaseTipEl.textContent = phase.tip;
+
+      if (currentIndex === 0) {
+        diffStatsEl.textContent = `Základní kostra (${changedLines.size} klikatelných řádků)`;
+      } else {
+        diffStatsEl.textContent = `+ ${changedLines.size} změněných řádků (klikni pro vysvětlení)`;
+      }
+
+      const lines = phase.code.split("\n");
+      currentAnnotationsMap = new Map();
+      changedLines.forEach((lineIdx) => {
+        const ann = resolveAnnotationForLine(phase, lineIdx);
+        if (ann) currentAnnotationsMap.set(lineIdx, ann);
+      });
+
+      const rowsHtml = lines
+        .map((line, idx) => {
+          const isChanged = changedLines.has(idx);
+          const ann = currentAnnotationsMap.get(idx);
+          const prevAnn = idx > 0 && changedLines.has(idx - 1) ? currentAnnotationsMap.get(idx - 1) : null;
+          const isBlockStart = isChanged && (!prevAnn || (ann && prevAnn.id !== ann.id));
+          const rowClass = isChanged ? "code-line is-changed" : "code-line";
+          const marker = isChanged ? "+" : " ";
+          const badgeHtml = isBlockStart && ann
+            ? `<span class="explain-pill" title="Klikni pro vysvětlení: ${escapeHtml(ann.title)}">? ${escapeHtml(ann.title)}</span>`
+            : "";
+
+          return `<tr class="${rowClass}" data-line="${idx}">
+            <td class="line-num">${idx + 1}</td>
+            <td class="line-marker">${marker}</td>
+            <td class="line-code">${highlightPyLine(line)}${badgeHtml}</td>
+          </tr>`;
+        })
+        .join("");
+
+      codeBodyEl.innerHTML = rowsHtml;
+    }
+
+    codeBodyEl.addEventListener("click", (event) => {
+      if (!toggleDiffEl.checked) return;
+      const row = event.target.closest("tr.code-line.is-changed");
+      if (!row) return;
+      const lineIdx = Number(row.getAttribute("data-line"));
+      const ann = currentAnnotationsMap.get(lineIdx);
+      if (ann) {
+        openAnnotationModal(ann);
+      }
+    });
+
+    toggleDiffEl.addEventListener("change", () => {
+      codeCardEl.classList.toggle("show-diff", toggleDiffEl.checked);
+    });
+
+    btnCopyEl.addEventListener("click", () => {
+      const codeText = PHASES[currentIndex].code;
+      const textarea = document.createElement("textarea");
+      textarea.value = codeText;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      let success = false;
+      try {
+        success = document.execCommand("copy");
+      } catch (err) {
+        success = false;
+      }
+      document.body.removeChild(textarea);
+
+      if (success) {
+        const originalText = btnCopyEl.textContent;
+        btnCopyEl.textContent = "Zkopírováno ✓";
+        btnCopyEl.classList.add("copied");
+        setTimeout(() => {
+          btnCopyEl.textContent = originalText;
+          btnCopyEl.classList.remove("copied");
+        }, 1800);
+      }
+    });
+
+    phaseSelectEl.addEventListener("change", () => {
+      selectPhase(Number(phaseSelectEl.value));
+    });
+    btnPrevEl.addEventListener("click", () => selectPhase(currentIndex - 1));
+    btnNextEl.addEventListener("click", () => selectPhase(currentIndex + 1));
+
+    modalCloseEl.addEventListener("click", closeAnnotationModal);
+    modalOkBtnEl.addEventListener("click", closeAnnotationModal);
+    explainModalEl.addEventListener("click", (event) => {
+      if (event.target === explainModalEl) {
+        closeAnnotationModal();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (explainModalEl.classList.contains("open")) {
+        if (event.key === "Escape") {
+          closeAnnotationModal();
+        }
+        return;
+      }
+
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      const selection = window.getSelection();
+      if (selection && selection.toString().length > 0) return;
+
+      if (event.key === "ArrowLeft") {
+        selectPhase(currentIndex - 1);
+      } else if (event.key === "ArrowRight") {
+        selectPhase(currentIndex + 1);
+      }
+    });
+
+    populateSelect();
+    selectPhase(0);
+  </script>
+</body>
+</html>

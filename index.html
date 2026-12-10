@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#09120f" />
+    <meta
+      name="description"
+      content="ITLAB je rozcestník interaktivních mikrolaboratoří pro informatiku. Procvič si Python, Playwright, práci s daty i příkazový řádek."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ITLAB" />
+    <meta property="og:title" content="ITLAB — mikrolaboratoře pro informatiky" />
+    <meta
+      property="og:description"
+      content="Pět interaktivních laboratoří. Spousta prostoru zkoušet, chybovat a pochopit."
+    />
+    <title>ITLAB — mikrolaboratoře pro informatiky</title>
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/site.css" />
+    <script src="assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Přejít na obsah</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="ITLAB — úvodní stránka">
+          <img class="brand-mark" src="assets/logo.svg" alt="" width="44" height="44" />
+          <span class="brand-copy">
+            <strong>ITLAB</strong>
+            <span>mikrolaboratoře pro informatiky</span>
+          </span>
+        </a>
+
+        <nav class="main-nav" aria-label="Hlavní navigace">
+          <a href="#laboratories">Laboratoře <span>05</span></a>
+          <a href="#about">O projektu</a>
+        </nav>
+
+        <a class="header-cta" href="#laboratories">
+          Vybrat laboratoř <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero container" id="top" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Digitální dílna je otevřená</p>
+          <h1 id="hero-title">Uč se.<br /><span>Zkoušej.</span> Rozuměj.</h1>
+          <p class="hero-lede">
+            Krátké interaktivní laboratoře, ve kterých informatiku nejen čteš, ale rovnou si ji osaháš.
+            Otevři si téma, postupuj vlastním tempem a zkoušej, co se stane.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#laboratories">
+              Prozkoumat laboratoře <span aria-hidden="true">↓</span>
+            </a>
+            <a class="text-link" href="#about">Jak ITLAB funguje <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="hero-footnote">
+            <span class="footnote-icon" aria-hidden="true">↳</span>
+            <span>Začni čímkoli. Každá laboratoř je samostatný svět.</span>
+          </div>
+        </div>
+
+        <div class="hero-art" aria-label="Grafická ilustrace kódu a propojených laboratoří" role="img">
+          <div class="art-halo art-halo-one"></div>
+          <div class="art-halo art-halo-two"></div>
+          <div class="orbit orbit-one"><span></span></div>
+          <div class="orbit orbit-two"><span></span></div>
+          <div class="art-stamp stamp-top"><span class="stamp-square">01</span> ZVĚDAVOST: ON</div>
+          <div class="terminal-card">
+            <div class="terminal-topbar">
+              <span class="terminal-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>itlab / pokus.py</span>
+              <span class="terminal-status"><i></i> připraveno</span>
+            </div>
+            <div class="terminal-code" aria-hidden="true">
+              <div><span class="line-number">01</span> <span class="code-muted"># každý objev začíná otázkou</span></div>
+              <div><span class="line-number">02</span> <span class="code-purple">pokus</span> <span class="code-white">=</span> <span class="code-green">"co kdyby…"</span></div>
+              <div><span class="line-number">03</span> <span class="code-blue">zjisteni</span> <span class="code-white">=</span> <span class="code-yellow">zkusit</span><span class="code-white">(</span><span class="code-purple">pokus</span><span class="code-white">)</span></div>
+              <div><span class="line-number">04</span></div>
+              <div><span class="line-number">05</span> <span class="code-yellow">print</span><span class="code-white">(</span><span class="code-green">"aha!"</span><span class="code-white">)</span> <span class="cursor-block"></span></div>
+            </div>
+            <div class="terminal-bottom">
+              <span><span class="tiny-check">✓</span> chyba je součást pokusu</span>
+              <span class="terminal-bottom-mark">ITL<span>.</span></span>
+            </div>
+          </div>
+          <div class="art-stamp stamp-bottom"><span class="stamp-spark" aria-hidden="true">✳</span> LEARN BY DOING</div>
+          <span class="art-coordinate coordinate-one">50°05′N&nbsp; 14°25′E</span>
+          <span class="art-coordinate coordinate-two">LAB&nbsp; / &nbsp;CZ</span>
+        </div>
+
+        <div class="hero-stats" aria-label="ITLAB v číslech">
+          <div class="stat-item"><strong>05</strong><span>interaktivních laboratoří</span></div>
+          <div class="stat-item"><strong>04</strong><span>oblasti informatiky</span></div>
+          <div class="stat-item"><strong>∞</strong><span>způsobů, jak objevovat</span></div>
+          <div class="stats-note"><span class="tiny-check">✓</span> Připraveno pro GitHub Pages</div>
+        </div>
+      </section>
+
+      <section class="labs-section" id="laboratories" aria-labelledby="labs-title">
+        <div class="container">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow section-eyebrow"><span>01</span> Výběr stanoviště</p>
+              <h2 id="labs-title">Který svět otevřeš?</h2>
+              <p class="section-intro">Pět témat, pět cest. Vyber si tu, která tě zrovna zajímá.</p>
+            </div>
+            <p class="catalog-index" aria-hidden="true">ITL<span>/</span>LABS<br /><strong>SEZNAM 05</strong></p>
+          </div>
+
+          <div class="catalog-tools">
+            <div class="filter-list" role="group" aria-label="Filtrovat podle tématu">
+              <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">Všechny <span>05</span></button>
+              <button class="filter-chip" type="button" data-filter="python" aria-pressed="false">Python</button>
+              <button class="filter-chip" type="button" data-filter="automatizace" aria-pressed="false">Automatizace</button>
+              <button class="filter-chip" type="button" data-filter="data" aria-pressed="false">Data</button>
+              <button class="filter-chip" type="button" data-filter="system" aria-pressed="false">Systémy</button>
+            </div>
+            <label class="search-box">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <span class="visually-hidden">Hledat laboratoř</span>
+              <input id="lab-search" type="search" placeholder="Hledat téma…" autocomplete="off" />
+              <kbd>/</kbd>
+            </label>
+          </div>
+
+          <p class="results-status" id="results-status" aria-live="polite">Zobrazeno 5 laboratoří</p>
+          <div class="labs-grid" id="labs-grid">
+            <article class="lab-card" data-category="python" data-search="python řetězce seznamy slovníky list dict slice indexování comprehensions základy programování">
+              <div class="card-topline"><span class="lab-number">LAB <b>01</b></span><span class="card-icon icon-python" aria-hidden="true">Py</span></div>
+              <p class="card-category">Python <span>·</span> Základy</p>
+              <h3>Řetězce, seznamy a slovníky</h3>
+              <p class="card-description">Od práce s textem a indexy až po slovníky a list comprehensions.</p>
+              <a class="card-link" href="python/" aria-label="Otevřít laboratoř: Řetězce, seznamy a slovníky">Otevřít laboratoř <span aria-hidden="true">↗</span></a>
+              <div class="card-decoration decoration-brackets" aria-hidden="true">{ }</div>
+            </article>
+
+            <article class="lab-card" data-category="automatizace" data-search="playwright python automatizace webu chromium prohlížeč testování deset experimentů">
+              <div class="card-topline"><span class="lab-number">LAB <b>02</b></span><span class="card-icon icon-playwright" aria-hidden="true">PW</span></div>
+              <p class="card-category">Automatizace <span>·</span> Web</p>
+              <h3>Playwright Lab</h3>
+              <p class="card-description">Deset minilaboratoří s automatizací webu v Pythonu a Chromiu.</p>
+              <a class="card-link" href="pw-lab/" aria-label="Otevřít laboratoř: Playwright Lab">Otevřít laboratoř <span aria-hidden="true">↗</span></a>
+              <div class="card-decoration decoration-cursor" aria-hidden="true">&gt;_</div>
+            </article>
+
+            <article class="lab-card" data-category="automatizace" data-search="playwright python scraping získávání sběr dat web scraping quotes toscrape procházení webu">
+              <div class="card-topline"><span class="lab-number">LAB <b>03</b></span><span class="card-icon icon-scrape" aria-hidden="true">⌘</span></div>
+              <p class="card-category">Automatizace <span>·</span> Data z webu</p>
+              <h3>Jak získávat data z webu</h3>
+              <p class="card-description">Krok za krokem projdi cestu od otevření stránky po získaná data.</p>
+              <a class="card-link" href="scraping/" aria-label="Otevřít laboratoř: Jak získávat data z webu">Otevřít laboratoř <span aria-hidden="true">↗</span></a>
+              <div class="card-decoration decoration-scrape" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            </article>
+
+            <article class="lab-card" data-category="data" data-search="faker python mysql databáze databáze testovací data eshop e-shop import transakce sql">
+              <div class="card-topline"><span class="lab-number">LAB <b>04</b></span><span class="card-icon icon-data" aria-hidden="true">DB</span></div>
+              <p class="card-category">Data <span>·</span> Python + MySQL</p>
+              <h3>Faker → MySQL</h3>
+              <p class="card-description">Vytvoř testovací data a projdi jejich importem do databáze e-shopu.</p>
+              <a class="card-link" href="faker-mysql/" aria-label="Otevřít laboratoř: Faker a MySQL">Otevřít laboratoř <span aria-hidden="true">↗</span></a>
+              <div class="card-decoration decoration-database" aria-hidden="true"><i></i><i></i><i></i></div>
+            </article>
+
+            <article class="lab-card" data-category="system" data-search="windows cmd příkazový řádek příkazy terminál soubory systém">
+              <div class="card-topline"><span class="lab-number">LAB <b>05</b></span><span class="card-icon icon-system" aria-hidden="true">&gt;_</span></div>
+              <p class="card-category">Systémy <span>·</span> Windows</p>
+              <h3>Windows CMD Lab</h3>
+              <p class="card-description">Prozkoumej příkazový řádek a zjisti, co se skrývá za příkazy.</p>
+              <a class="card-link" href="cmd/" aria-label="Otevřít laboratoř: Windows CMD Lab">Otevřít laboratoř <span aria-hidden="true">↗</span></a>
+              <div class="card-decoration decoration-terminal" aria-hidden="true"><span>C:\&gt;</span><b>_</b></div>
+            </article>
+
+            <div class="empty-state" id="empty-state" hidden>
+              <span class="empty-mark" aria-hidden="true">⌕</span>
+              <h3>Tudy cesta nevede.</h3>
+              <p>Zkus jiný výraz nebo zobraz všechny laboratoře.</p>
+              <button class="text-link reset-filters" type="button">Zobrazit vše <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section container" id="about" aria-labelledby="about-title">
+        <div class="about-mark" aria-hidden="true"><span>01</span><span>—</span><span>∞</span></div>
+        <div class="about-copy">
+          <p class="eyebrow section-eyebrow"><span>02</span> O projektu</p>
+          <h2 id="about-title">Informatika se nejlíp učí<br />vlastníma rukama.</h2>
+          <p>ITLAB sdružuje malé, samostatné výukové průvodce pro praktické objevování IT. Každá laboratoř tě provede tématem po jednotlivých krocích — od prvního pokusu až k vlastnímu „aha“.</p>
+        </div>
+        <a class="about-arrow" href="#laboratories" aria-label="Vybrat laboratoř">↗</a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="footer-brand" href="#top"><img src="assets/logo.svg" alt="" width="28" height="28" /> <strong>ITLAB</strong></a>
+        <p>Mikrolaboratoře pro informatiky <span>·</span> Učení začíná pokusem.</p>
+        <a href="#top" class="back-to-top">Zpět nahoru <span aria-hidden="true">↑</span></a>
+      </div>
+    </footer>
+  </body>
+</html>
